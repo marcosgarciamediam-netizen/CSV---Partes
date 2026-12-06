@@ -5,11 +5,12 @@ const { Pool } = require('pg');
 const bcrypt = require('bcrypt');
 const path = require('path');
 const fs = require('fs');
+const ExcelJS = require('exceljs');
 
 const app = express();
 app.use(cors());
 app.use(express.static(path.join(__dirname, 'layoutcsv')));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // Configuración unificada de PostgreSQL
 const pool = new Pool({
@@ -18,6 +19,117 @@ const pool = new Pool({
 });
 
 const PORT = process.env.PORT || 3000;
+
+// ==========================================
+// INICIALIZACIÓN TABLA FESTIVOS Y CONVENIO
+// ==========================================
+async function inicializarFestivos() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS festivos_calendario (
+        id_festivo SERIAL PRIMARY KEY,
+        fecha DATE NOT NULL,
+        tipo VARCHAR(40) NOT NULL DEFAULT 'convenio',
+        descripcion VARCHAR(255) NOT NULL,
+        id_obra INTEGER NULL,
+        actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    await pool.query(`
+      CREATE INDEX IF NOT EXISTS idx_festivos_calendario_fecha ON festivos_calendario (fecha);
+    `);
+  } catch (err) {
+    console.error('Error al inicializar tabla festivos_calendario:', err);
+  }
+}
+
+function formatoFechaISO(valor) {
+  if (!valor) return '';
+  if (typeof valor === 'string') return valor.split('T')[0].slice(0, 10);
+  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+    const y = valor.getFullYear();
+    const m = String(valor.getMonth() + 1).padStart(2, '0');
+    const d = String(valor.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return String(valor).split('T')[0].slice(0, 10);
+}
+
+function esFinDeSemanaISO(fechaStr) {
+  const [y, m, d] = fechaStr.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  const dia = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return dia === 0 || dia === 6;
+}
+
+function parsearFestivosQueryParam(rawParam) {
+  if (!rawParam) return [];
+  try {
+    const parsed = JSON.parse(decodeURIComponent(rawParam));
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((f) => f && f.fecha)
+      .map((f) => ({
+        id_festivo: f.id_festivo || null,
+        fecha: formatoFechaISO(f.fecha),
+        tipo: f.tipo || 'convenio',
+        descripcion: f.descripcion || 'Festivo',
+        id_obra: f.id_obra !== undefined && f.id_obra !== null && f.id_obra !== '' ? Number(f.id_obra) : null
+      }));
+  } catch (e) {
+    return [];
+  }
+}
+
+async function obtenerFestivosEnRango(inicio, fin, festivosExtra = []) {
+  const lista = [...festivosExtra];
+  try {
+    const params = [];
+    let where = 'WHERE 1=1';
+    if (inicio) {
+      params.push(formatoFechaISO(inicio));
+      where += ` AND fecha >= $${params.length}::date`;
+    }
+    if (fin) {
+      params.push(formatoFechaISO(fin));
+      where += ` AND fecha <= $${params.length}::date`;
+    }
+    const { rows } = await pool.query(
+      `SELECT id_festivo, TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha, tipo, descripcion, id_obra
+       FROM festivos_calendario
+       ${where}
+       ORDER BY fecha ASC, id_festivo ASC`,
+      params
+    );
+    lista.push(...rows);
+  } catch (err) {
+    console.warn('Aviso consultando festivos_calendario:', err.message);
+  }
+
+  const porFecha = new Map();
+  lista.forEach((f) => {
+    const fStr = formatoFechaISO(f.fecha);
+    if (!fStr) return;
+    if (inicio && fStr < formatoFechaISO(inicio)) return;
+    if (fin && fStr > formatoFechaISO(fin)) return;
+    if (!porFecha.has(fStr)) porFecha.set(fStr, []);
+    porFecha.get(fStr).push({
+      id_festivo: f.id_festivo ?? null,
+      fecha: fStr,
+      tipo: f.tipo || 'convenio',
+      descripcion: f.descripcion || 'Festivo',
+      id_obra: f.id_obra !== undefined && f.id_obra !== null && f.id_obra !== '' ? Number(f.id_obra) : null
+    });
+  });
+
+  return porFecha;
+}
+
+function esFestivoParaObra(festivosPorFecha, fechaStr, idObra) {
+  const listaDia = festivosPorFecha.get(fechaStr);
+  if (!listaDia || listaDia.length === 0) return null;
+  return listaDia.find((f) => f.id_obra === null || Number(f.id_obra) === Number(idObra)) || null;
+}
 
 // ==========================================
 // BLOQUE TEMPORAL: Forzar creación/actualización de admin@csv.com (Clave: 1234)
@@ -89,6 +201,134 @@ app.post('/api/login', async (req, res) => {
 
   } catch (error) {
     console.error('Error en el login:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+// ==========================================
+// GESTIÓN DE FESTIVOS DEL AÑO Y CONVENIO
+// ==========================================
+app.get('/api/admin/festivos', async (req, res) => {
+  const { ano, inicio, fin } = req.query;
+  try {
+    const params = [];
+    let where = 'WHERE 1=1';
+
+    if (ano && /^\d{4}$/.test(String(ano))) {
+      params.push(`${ano}-01-01`, `${ano}-12-31`);
+      where += ` AND fecha >= $${params.length - 1}::date AND fecha <= $${params.length}::date`;
+    } else {
+      if (inicio) {
+        params.push(formatoFechaISO(inicio));
+        where += ` AND fecha >= $${params.length}::date`;
+      }
+      if (fin) {
+        params.push(formatoFechaISO(fin));
+        where += ` AND fecha <= $${params.length}::date`;
+      }
+    }
+
+    const { rows } = await pool.query(
+      `SELECT
+        f.id_festivo,
+        TO_CHAR(f.fecha, 'YYYY-MM-DD') AS fecha,
+        f.tipo,
+        f.descripcion,
+        f.id_obra,
+        o.nombre AS obra_nombre,
+        f.actualizado_en
+       FROM festivos_calendario f
+       LEFT JOIN obras o ON f.id_obra = o.id_obra
+       ${where}
+       ORDER BY f.fecha ASC, f.id_festivo ASC`,
+      params
+    );
+
+    res.json({ success: true, festivos: rows });
+  } catch (error) {
+    console.error('Error al obtener festivos:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+app.post('/api/admin/festivos', async (req, res) => {
+  const fecha = formatoFechaISO(req.body.fecha);
+  const tipo = (req.body.tipo || 'convenio').trim();
+  const descripcion = (req.body.descripcion || '').trim();
+  const idObra =
+    req.body.id_obra !== undefined && req.body.id_obra !== null && req.body.id_obra !== ''
+      ? parseInt(req.body.id_obra, 10)
+      : null;
+
+  if (!fecha || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !descripcion) {
+    return res.status(400).json({ success: false, error: 'Fecha y descripción del festivo obligatorias.' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO festivos_calendario (fecha, tipo, descripcion, id_obra, actualizado_en)
+       VALUES ($1::date, $2, $3, $4, CURRENT_TIMESTAMP)
+       RETURNING id_festivo, TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha, tipo, descripcion, id_obra, actualizado_en`,
+      [fecha, tipo, descripcion, idObra]
+    );
+    res.status(201).json({ success: true, festivo: rows[0] });
+  } catch (error) {
+    console.error('Error al crear festivo:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+app.put('/api/admin/festivos/:id', async (req, res) => {
+  const idFestivo = parseInt(req.params.id, 10);
+  const fecha = formatoFechaISO(req.body.fecha);
+  const tipo = (req.body.tipo || 'convenio').trim();
+  const descripcion = (req.body.descripcion || '').trim();
+  const idObra =
+    req.body.id_obra !== undefined && req.body.id_obra !== null && req.body.id_obra !== ''
+      ? parseInt(req.body.id_obra, 10)
+      : null;
+
+  if (!idFestivo || !fecha || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !descripcion) {
+    return res.status(400).json({ success: false, error: 'Datos de festivo no válidos.' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE festivos_calendario
+       SET fecha = $1::date,
+           tipo = $2,
+           descripcion = $3,
+           id_obra = $4,
+           actualizado_en = CURRENT_TIMESTAMP
+       WHERE id_festivo = $5
+       RETURNING id_festivo, TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha, tipo, descripcion, id_obra, actualizado_en`,
+      [fecha, tipo, descripcion, idObra, idFestivo]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Festivo no encontrado' });
+    }
+
+    res.json({ success: true, festivo: rows[0] });
+  } catch (error) {
+    console.error('Error al actualizar festivo:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+app.delete('/api/admin/festivos/:id', async (req, res) => {
+  const idFestivo = parseInt(req.params.id, 10);
+  try {
+    const { rowCount } = await pool.query(
+      'DELETE FROM festivos_calendario WHERE id_festivo = $1;',
+      [idFestivo]
+    );
+    if (rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'Festivo no encontrado' });
+    }
+    res.json({ success: true, mensaje: '¡Festivo eliminado!' });
+  } catch (error) {
+    console.error('Error al eliminar festivo:', error);
     res.status(500).json({ success: false, error: 'Error interno en el servidor' });
   }
 });
@@ -189,11 +429,11 @@ app.get('/api/admin/partes-filtrados', async (req, res) => {
 
     if (limit) {
       query += ` LIMIT $${index++}`;
-      params.push(parseInt(limit));
+      params.push(parseInt(limit, 10));
     }
     if (offset) {
       query += ` OFFSET $${index++}`;
-      params.push(parseInt(offset));
+      params.push(parseInt(offset, 10));
     }
 
     const resultado = await pool.query(query, params);
@@ -268,15 +508,16 @@ app.get('/api/admin/alertas', async (req, res) => {
 
     const operarios = resOps.rows;
     const alertasFinales = [];
+    const festivosPorFecha = await obtenerFestivosEnRango(null, null);
 
     const hoy = new Date();
     const fechasRevisar = [];
     for (let i = 0; i < 14; i++) {
       const d = new Date(hoy);
       d.setDate(hoy.getDate() - i);
-      const diaSemana = d.getDay();
-      if (diaSemana !== 0 && diaSemana !== 6) {
-        fechasRevisar.push(d.toISOString().split('T')[0]);
+      const fStr = formatoFechaISO(d);
+      if (!esFinDeSemanaISO(fStr) && !esFestivoParaObra(festivosPorFecha, fStr, null)) {
+        fechasRevisar.push(fStr);
       }
     }
 
@@ -621,44 +862,52 @@ app.get('/api/jefe/:id_jefe/obras', async (req, res) => {
   }
 });
 
-const ExcelJS = require('exceljs');
-
 // ==========================================
 // RUTA: Exportar Quincena en Formato Matricial Excel Real (.xlsx)
 // ==========================================
 app.get('/api/admin/exportar', async (req, res) => {
-  const { inicio, fin } = req.query;
+  const { inicio, fin, id_obra, festivos } = req.query;
 
   if (!inicio || !fin) {
     return res.status(400).send('Faltan fechas de inicio y fin.');
   }
 
   try {
-    const dIni = new Date(inicio);
-    const dFin = new Date(fin);
+    const [yIni, mIni, dIni] = formatoFechaISO(inicio).split('-').map(Number);
+    const [yFin, mFin, dFin] = formatoFechaISO(fin).split('-').map(Number);
     const diasArray = [];
-    let curr = new Date(dIni);
-    while (curr <= dFin) {
+    const curr = new Date(Date.UTC(yIni, mIni - 1, dIni));
+    const end = new Date(Date.UTC(yFin, mFin - 1, dFin));
+    while (curr <= end) {
       diasArray.push(new Date(curr));
-      curr.setDate(curr.getDate() + 1);
+      curr.setUTCDate(curr.getUTCDate() + 1);
     }
 
-    const query = `
+    let query = `
       SELECT pt.id_usuario, u.codigo_operario, u.nombre AS operario_nombre, u.categoria,
              pt.id_obra, o.nombre AS obra_nombre, pt.fecha, pt.horas, COALESCE(pt.tipo, 'trabajo') AS tipo
       FROM partes_trabajo pt
       JOIN usuarios u ON pt.id_usuario = u.id_usuario
       JOIN obras o ON pt.id_obra = o.id_obra
-      WHERE pt.fecha BETWEEN $1 AND $2
-      ORDER BY o.nombre ASC, u.nombre ASC, pt.fecha ASC;
+      WHERE pt.fecha BETWEEN $1::date AND $2::date
     `;
-    const resultado = await pool.query(query, [inicio, fin]);
+    const params = [inicio, fin];
+    if (id_obra && id_obra !== '' && id_obra !== 'undefined' && id_obra !== 'null') {
+      query += ` AND pt.id_obra = $3::int`;
+      params.push(parseInt(id_obra, 10));
+    }
+    query += ` ORDER BY o.nombre ASC, u.nombre ASC, pt.fecha ASC;`;
+
+    const resultado = await pool.query(query, params);
     const partes = resultado.rows;
+
+    const festivosExtra = parsearFestivosQueryParam(festivos);
+    const festivosPorFecha = await obtenerFestivosEnRango(inicio, fin, festivosExtra);
 
     const obrasMap = {};
     partes.forEach(p => {
       if (!obrasMap[p.id_obra]) {
-        obrasMap[p.id_obra] = { nombre: p.obra_nombre, operarios: {} };
+        obrasMap[p.id_obra] = { id_obra: p.id_obra, nombre: p.obra_nombre, operarios: {} };
       }
       const obraObj = obrasMap[p.id_obra];
       if (!obraObj.operarios[p.id_usuario]) {
@@ -672,10 +921,10 @@ app.get('/api/admin/exportar', async (req, res) => {
         };
       }
       const opObj = obraObj.operarios[p.id_usuario];
-      const fechaStr = new Date(p.fecha).toISOString().split('T')[0];
+      const fechaStr = formatoFechaISO(p.fecha);
       
       let val = p.horas;
-      let tipo = p.tipo;
+      const tipo = p.tipo;
       if (tipo === 'vacaciones') val = 'V';
       else if (tipo === 'baja') val = 'B';
       else if (tipo === 'paternidad') val = 'P';
@@ -707,19 +956,28 @@ app.get('/api/admin/exportar', async (req, res) => {
       let totalHorasObra = 0;
 
       const filaLetras = ['Código', 'Operario', 'Categoría', 'Obra'];
-      diasArray.forEach(d => filaLetras.push(letrasDiasMap[d.getDay()]));
+      diasArray.forEach(d => filaLetras.push(letrasDiasMap[d.getUTCDay()]));
       filaLetras.push('Total Horas');
 
       const rLetras = sheet.addRow(filaLetras);
       rLetras.font = { bold: true };
-      rLetras.eachCell((cell) => {
+      rLetras.eachCell((cell, colNumber) => {
         cell.fill = estilosFondo.cabecera;
         cell.border = estiloBordeFino;
         cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        if (colNumber >= 5 && colNumber <= 4 + diasArray.length) {
+          const d = diasArray[colNumber - 5];
+          const fStr = formatoFechaISO(d);
+          const esRojo = d.getUTCDay() === 0 || d.getUTCDay() === 6 || Boolean(esFestivoParaObra(festivosPorFecha, fStr, obra.id_obra));
+          if (esRojo) {
+            cell.fill = estilosFondo.rojo;
+            cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          }
+        }
       });
 
       const filaNumeros = [obra.nombre, '', '', ''];
-      diasArray.forEach(d => filaNumeros.push(d.getDate()));
+      diasArray.forEach(d => filaNumeros.push(d.getUTCDate()));
       filaNumeros.push('');
 
       const rNum = sheet.addRow(filaNumeros);
@@ -727,14 +985,23 @@ app.get('/api/admin/exportar', async (req, res) => {
       
       diasArray.forEach((d, idx) => {
         const cell = rNum.getCell(5 + idx);
-        cell.value = d.getDate();
+        cell.value = d.getUTCDate();
         cell.numFmt = '0';
       });
 
-      rNum.eachCell((cell) => {
+      rNum.eachCell((cell, colNumber) => {
         cell.fill = estilosFondo.obraCab;
         cell.border = estiloBordeFino;
         cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        if (colNumber >= 5 && colNumber <= 4 + diasArray.length) {
+          const d = diasArray[colNumber - 5];
+          const fStr = formatoFechaISO(d);
+          const esRojo = d.getUTCDay() === 0 || d.getUTCDay() === 6 || Boolean(esFestivoParaObra(festivosPorFecha, fStr, obra.id_obra));
+          if (esRojo) {
+            cell.fill = estilosFondo.rojo;
+            cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          }
+        }
       });
       sheet.mergeCells(`A${rNum.number}:D${rNum.number}`);
 
@@ -744,7 +1011,7 @@ app.get('/api/admin/exportar', async (req, res) => {
         const tiposDiasArray = [];
 
         diasArray.forEach(d => {
-          const fStr = d.toISOString().split('T')[0];
+          const fStr = formatoFechaISO(d);
           const celdaData = op.dias[fStr];
           let contenido = null;
           let tipoCelda = 'trabajo';
@@ -776,7 +1043,9 @@ app.get('/api/admin/exportar', async (req, res) => {
             cell.numFmt = '#,##0.0';
           }
 
-          const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
+          const fStr = formatoFechaISO(d);
+          const esFinDeSemana = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+          const esFestivo = Boolean(esFestivoParaObra(festivosPorFecha, fStr, obra.id_obra));
           const tipo = tiposDiasArray[idx];
 
           if (tipo === 'vacaciones') {
@@ -785,13 +1054,10 @@ app.get('/api/admin/exportar', async (req, res) => {
           } else if (tipo === 'baja') {
             cell.fill = estilosFondo.baja;
             cell.font = { bold: true, color: { argb: 'FF003300' } };
-          } else if (tipo === 'permiso' && isNaN(cell.value)) {
+          } else if (tipo === 'permiso') {
             cell.fill = estilosFondo.permiso;
             cell.font = { bold: true, color: { argb: 'FF000066' } };
-          } else if (tipo === 'permiso' && !isNaN(cell.value)) {
-            cell.fill = estilosFondo.permiso;
-            cell.font = { bold: true, color: { argb: 'FF000066' } };
-          } else if (esFinDeSemana) {
+          } else if (esFinDeSemana || esFestivo) {
             cell.fill = estilosFondo.rojo;
             cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
           }
@@ -802,7 +1068,7 @@ app.get('/api/admin/exportar', async (req, res) => {
       });
 
       const filaTotal = [`Total ${obra.nombre}`];
-      for(let i=0; i < diasArray.length + 3; i++) filaTotal.push('');
+      for (let i = 0; i < diasArray.length + 3; i++) filaTotal.push('');
       filaTotal.push(Math.round(totalHorasObra * 10) / 10);
 
       const rTot = sheet.addRow(filaTotal);
@@ -822,7 +1088,7 @@ app.get('/api/admin/exportar', async (req, res) => {
     });
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename=informe_quincenal_matricial.xlsx');
+    res.setHeader('Content-Disposition', `attachment; filename=informe_quincenal_${inicio}_a_${fin}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
@@ -841,8 +1107,8 @@ app.get('/api/admin/exportar-dedicacion-jefe/:id_jefe', async (req, res) => {
   const { mes, anio, inicio, fin } = req.query;
 
   const now = new Date();
-  const targetAnio = anio ? parseInt(anio) : now.getFullYear();
-  const targetMes = mes ? parseInt(mes) : now.getMonth() + 1;
+  const targetAnio = anio ? parseInt(anio, 10) : now.getFullYear();
+  const targetMes = mes ? parseInt(mes, 10) : now.getMonth() + 1;
 
   const inicioMes = inicio || `${targetAnio}-${String(targetMes).padStart(2, '0')}-01`;
   const ultimoDia = new Date(targetAnio, targetMes, 0).getDate();
@@ -885,7 +1151,6 @@ app.get('/api/admin/exportar-dedicacion-jefe/:id_jefe', async (req, res) => {
       horasTotalesGlobal += h;
     });
 
-    const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Dedicación Mensual');
 
@@ -973,24 +1238,24 @@ app.get('/api/admin/exportar-dedicacion-jefe/:id_jefe', async (req, res) => {
 // RUTA: Resumen de horas imputadas por los Jefes de Obra
 // ==========================================
 app.get('/api/admin/resumen-jefes-dedicacion', async (req, res) => {
-    const { inicio, fin } = req.query;
-    if (!inicio || !fin) {
-        return res.status(400).json({ success: false, error: 'Faltan las fechas de inicio y fin' });
-    }
+  const { inicio, fin } = req.query;
+  if (!inicio || !fin) {
+    return res.status(400).json({ success: false, error: 'Faltan las fechas de inicio y fin' });
+  }
 
-    try {
-        const resultado = await pool.query(`
-            SELECT id_usuario, SUM(horas) as total_horas
-            FROM partes_trabajo
-            WHERE fecha BETWEEN $1 AND $2
-            GROUP BY id_usuario;
-        `, [inicio, fin]);
+  try {
+    const resultado = await pool.query(`
+      SELECT id_usuario, SUM(horas) as total_horas
+      FROM partes_trabajo
+      WHERE fecha BETWEEN $1 AND $2
+      GROUP BY id_usuario;
+    `, [inicio, fin]);
 
-        res.json({ success: true, resumen: resultado.rows });
-    } catch (error) {
-        console.error("Error SQL detallado en resumen-jefes:", error.message);
-        res.status(500).json({ success: false, error: error.message });
-    }
+    res.json({ success: true, resumen: resultado.rows });
+  } catch (error) {
+    console.error("Error SQL detallado en resumen-jefes:", error.message);
+    res.status(500).json({ success: false, error: error.message });
+  }
 });
 
 // ==========================================
@@ -1080,12 +1345,15 @@ app.get('/api/admin/quincena', async (req, res) => {
     query += ` ORDER BY o.nombre ASC, u.nombre ASC, pt.fecha ASC, pt.id_parte ASC`;
 
     const partesRes = await pool.query(query, params);
+    const festivosPorFecha = await obtenerFestivosEnRango(inicio, fin);
+    const festivos = Array.from(festivosPorFecha.values()).flat();
 
     res.json({
       success: true,
       inicio,
       fin,
-      partes: partesRes.rows
+      partes: partesRes.rows,
+      festivos
     });
   } catch (error) {
     console.error('Error al consultar la quincena de admin:', error);
@@ -1134,11 +1402,15 @@ app.get('/api/encargado/quincena', async (req, res) => {
       [idsUsuarios, inicio, fin]
     );
 
+    const festivosPorFecha = await obtenerFestivosEnRango(inicio, fin);
+    const festivos = Array.from(festivosPorFecha.values()).flat();
+
     res.json({
       success: true,
       inicio,
       fin,
-      partes: partesRes.rows
+      partes: partesRes.rows,
+      festivos
     });
   } catch (error) {
     console.error('Error al consultar la quincena del encargado:', error);
@@ -1149,6 +1421,9 @@ app.get('/api/encargado/quincena', async (req, res) => {
 // ==========================================
 // ENCENDIDO DEL SERVIDOR
 // ==========================================
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor backend escuchando en el puerto ${PORT}`);
+inicializarFestivos().finally(() => {
+  app.listen(PORT, () => {
+    console.log(`🚀 Servidor backend escuchando en el puerto ${PORT}`);
+  });
 });
+```[cite: 10]
