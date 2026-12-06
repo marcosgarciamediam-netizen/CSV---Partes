@@ -467,12 +467,12 @@
 
                 <!-- 6. VISTA: QUINCENA -->
                 <section id="seccion-quincena" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
-                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 max-w-2xl">
-                        <h2 class="text-lg font-extrabold text-[#004b87] mb-1">Centro de Visualización y Exportación Quincenal</h2>
-                        <p class="text-xs text-slate-500 mb-5">Selecciona el periodo (y opcionalmente una obra) para visualizar la matriz en pantalla o descargar el Excel con colores y fines de semana en rojo.</p>
-                        
-                        <div class="space-y-4">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200">
+                            <h2 class="text-lg font-extrabold text-[#004b87] mb-1">Centro de Visualización y Exportación Quincenal</h2>
+                            <p class="text-xs text-slate-500 mb-5">Selecciona el periodo (y opcionalmente una obra) para visualizar la matriz en pantalla o descargar el Excel con colores y fines de semana / festivos en rojo.</p>
+                            
+                            <div class="space-y-4">
                                 <div>
                                     <label class="block text-[11px] font-bold text-[#004b87] uppercase mb-1.5">Periodo de Consulta</label>
                                     <select id="selectorPeriodo" onchange="cambiarPeriodo()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-slate-50 text-sm outline-none font-semibold focus:border-[#004b87] transition">
@@ -490,26 +490,83 @@
                                         <option value="">-- Todas las obras --</option>
                                     </select>
                                 </div>
+
+                                <div id="bloquePersonalizado" class="hidden grid grid-cols-2 gap-3 p-3.5 bg-amber-50 rounded-xl border border-amber-200">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Desde</label>
+                                        <input type="date" id="fechaInicio" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Hasta</label>
+                                        <input type="date" id="fechaFin" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                    <button onclick="verQuincenaEnPantalla()" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-yellow-400 transition flex items-center justify-center gap-2">
+                                        👁️ Visualizar en Pantalla
+                                    </button>
+                                    <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-blue-900 transition flex items-center justify-center gap-2">
+                                        📥 Descargar Excel Matricial
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel de Festivos del Año y Convenio de Construcción -->
+                        <div class="lg:col-span-7 bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="text-base font-extrabold text-[#004b87] flex items-center gap-2">
+                                        <span>🎉</span> Festivos del Año y Convenio de Construcción
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Añade o modifica festivos anuales y días de convenio cuando quieras. Se marcan en <strong class="text-red-600">rojo</strong> igual que los fines de semana.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-[11px] font-bold text-[#004b87] uppercase">Año:</label>
+                                    <select id="filtroAnoFestivos" onchange="renderizarListaFestivos()" class="border border-slate-300 px-2.5 py-1.5 rounded-lg bg-slate-50 text-xs font-extrabold text-[#004b87] outline-none">
+                                    </select>
+                                </div>
                             </div>
 
-                            <div id="bloquePersonalizado" class="hidden grid grid-cols-2 gap-3 p-3.5 bg-amber-50 rounded-xl border border-amber-200">
-                                <div>
-                                    <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Desde</label>
-                                    <input type="date" id="fechaInicio" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
+                            <form id="formFestivo" onsubmit="guardarFestivo(event)" class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-3">
+                                <input type="hidden" id="festivoEditId" />
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Fecha Festivo</label>
+                                        <input type="date" id="festivoFecha" required class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs font-semibold outline-none focus:border-[#004b87]" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Tipo / Origen</label>
+                                        <select id="festivoTipo" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs font-semibold outline-none focus:border-[#004b87]">
+                                            <option value="convenio">Convenio Construcción</option>
+                                            <option value="nacional_autonomico">Nacional / Autonómico</option>
+                                            <option value="local">Festivo Local</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Ámbito de Obra</label>
+                                        <select id="festivoObra" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs font-semibold outline-none focus:border-[#004b87]">
+                                            <option value="">Todas las obras</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Hasta</label>
-                                    <input type="date" id="fechaFin" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
-                                </div>
-                            </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <button onclick="verQuincenaEnPantalla()" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-yellow-400 transition flex items-center justify-center gap-2">
-                                    👁️ Visualizar en Pantalla
-                                </button>
-                                <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-blue-900 transition flex items-center justify-center gap-2">
-                                    📥 Descargar Excel Matricial
-                                </button>
+                                <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <input type="text" id="festivoDescripcion" placeholder="Motivo o descripción (ej: Festivo convenio construcción, Día de la Construcción...)" required class="flex-1 border border-slate-300 px-3 py-2 rounded-lg bg-white text-xs outline-none focus:border-[#004b87]" />
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="submit" id="btnGuardarFestivo" class="bg-[#ffcc00] hover:bg-yellow-400 text-[#004b87] font-extrabold text-xs px-4 py-2 rounded-lg shadow-xs transition">
+                                            ➕ Añadir Festivo
+                                        </button>
+                                        <button type="button" id="btnCancelarFestivo" onclick="resetearFormularioFestivo()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs px-3 py-2 rounded-lg transition">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div id="listaFestivosAdmin" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                <div class="p-3 text-xs text-slate-400 text-center">Cargando festivos...</div>
                             </div>
                         </div>
                     </div>
@@ -524,7 +581,7 @@
                                 <span class="px-2 py-1 rounded-lg bg-[#ffc0cb] text-[#990033] border border-pink-300">V: Vacaciones</span>
                                 <span class="px-2 py-1 rounded-lg bg-[#90ee90] text-[#003300] border border-green-300">B: Baja</span>
                                 <span class="px-2 py-1 rounded-lg bg-[#add8e6] text-[#000066] border border-blue-300">P / Permiso</span>
-                                <span class="px-2 py-1 rounded-lg bg-red-600 text-white">Fin de semana</span>
+                                <span class="px-2 py-1 rounded-lg bg-red-600 text-white">Fin de semana / Festivo</span>
                                 <button onclick="cerrarMatrizQuincena()" class="ml-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">✕ Cerrar vista</button>
                             </div>
                         </div>
@@ -766,6 +823,8 @@
         let listaObrasGlobalAdmin = [];
         let categoriasGlobales = ['Encargado', 'OF 1ª', 'OF 1ª Camionero', 'OF 1ª Encof', 'OF 1ª Pintor', 'OF 2ª', 'Peón'];
         let alertasGlobalAdmin = [];
+        let festivosGlobalAdmin = [];
+        const STORAGE_KEY_FESTIVOS = 'csv_festivos_construccion_v1';
 
         let paginaActualOffset = 0;
         const limitePorPagina = 50;
@@ -797,7 +856,7 @@
             if (nombreVista === 'obras') cargarObrasAdmin();
             if (nombreVista === 'usuarios') { cargarCategoriasGuardadas(); cargarUsuariosAdmin(); }
             if (nombreVista === 'asignaciones') cargarDatosAsignaciones();
-            if (nombreVista === 'quincena') poblarSelectObrasQuincena();
+            if (nombreVista === 'quincena') { poblarSelectObrasQuincena(); cargarFestivosQuincena(); }
             if (nombreVista === 'dedicacion') cargarJefesDedicacion();
         }
 
@@ -813,6 +872,7 @@
             cargarCategoriasGuardadas();
             await cargarObrasGlobalesAdmin();
             poblarSelectObrasQuincena();
+            await cargarFestivosQuincena();
             await cargarAlertas();
             await cargarFiltrosPartes();
             await buscarPartesFiltrados(true);
@@ -953,13 +1013,282 @@
 
         function poblarSelectObrasQuincena() {
             const sel = document.getElementById('filtroObraQuincena');
-            if (!sel) return;
-            const valorPrevio = sel.value;
-            sel.innerHTML = '<option value="">-- Todas las obras --</option>';
-            listaObrasGlobalAdmin.forEach(o => {
-                sel.innerHTML += `<option value="${o.id_obra}">${o.nombre}</option>`;
+            const selFestivo = document.getElementById('festivoObra');
+
+            if (sel) {
+                const valorPrevio = sel.value;
+                sel.innerHTML = '<option value="">-- Todas las obras --</option>';
+                listaObrasGlobalAdmin.forEach(o => {
+                    sel.innerHTML += `<option value="${o.id_obra}">${o.nombre}</option>`;
+                });
+                sel.value = valorPrevio;
+            }
+
+            if (selFestivo) {
+                const valorFestivoPrevio = selFestivo.value;
+                selFestivo.innerHTML = '<option value="">Todas las obras</option>';
+                listaObrasGlobalAdmin.forEach(o => {
+                    selFestivo.innerHTML += `<option value="${o.id_obra}">${o.nombre}</option>`;
+                });
+                selFestivo.value = valorFestivoPrevio;
+            }
+        }
+
+        function normalizarFestivo(raw) {
+            const fechaStr = raw.fecha ? String(raw.fecha).split('T')[0] : '';
+            return {
+                id_festivo: raw.id_festivo || raw.id || `fest_${fechaStr}_${Math.random().toString(36).slice(2, 7)}`,
+                fecha: fechaStr,
+                tipo: raw.tipo || 'convenio',
+                descripcion: raw.descripcion || raw.motivo || raw.nombre || 'Festivo',
+                id_obra: raw.id_obra !== undefined && raw.id_obra !== null && raw.id_obra !== '' ? String(raw.id_obra) : ''
+            };
+        }
+
+        function leerFestivosLocales() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_FESTIVOS);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.map(normalizarFestivo).filter(f => f.fecha) : [];
+            } catch (e) {
+                console.error('Error leyendo festivos locales:', e);
+                return [];
+            }
+        }
+
+        function guardarFestivosLocales(lista) {
+            localStorage.setItem(STORAGE_KEY_FESTIVOS, JSON.stringify(lista));
+        }
+
+        async function cargarFestivosQuincena() {
+            festivosGlobalAdmin = leerFestivosLocales();
+            try {
+                const res = await fetch('/api/admin/festivos');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && Array.isArray(data.festivos)) {
+                        festivosGlobalAdmin = data.festivos.map(normalizarFestivo).filter(f => f.fecha);
+                        guardarFestivosLocales(festivosGlobalAdmin);
+                    }
+                }
+            } catch (e) {
+                // Si el endpoint aún no existe en server.js, se usa la persistencia local sin errores bloqueantes
+            }
+
+            poblarSelectorAnosFestivos();
+            renderizarListaFestivos();
+        }
+
+        function poblarSelectorAnosFestivos() {
+            const selAno = document.getElementById('filtroAnoFestivos');
+            if (!selAno) return;
+
+            const anoActual = String(new Date().getFullYear());
+            const anosSet = new Set([anoActual]);
+            festivosGlobalAdmin.forEach(f => {
+                if (f.fecha && f.fecha.length >= 4) {
+                    anosSet.add(f.fecha.slice(0, 4));
+                }
             });
-            sel.value = valorPrevio;
+
+            const anosOrdenados = Array.from(anosSet).sort().reverse();
+            const valorPrevio = selAno.value;
+            selAno.innerHTML = '<option value="todos">Todos los años</option>';
+            anosOrdenados.forEach(a => {
+                selAno.innerHTML += `<option value="${a}">${a}</option>`;
+            });
+
+            if (valorPrevio && Array.from(selAno.options).some(o => o.value === valorPrevio)) {
+                selAno.value = valorPrevio;
+            } else {
+                selAno.value = anoActual;
+            }
+        }
+
+        function obtenerEtiquetaTipoFestivo(tipo) {
+            if (tipo === 'convenio') return { texto: 'Convenio Construcción', clase: 'bg-red-100 text-red-800 border-red-200' };
+            if (tipo === 'local') return { texto: 'Festivo Local', clase: 'bg-amber-100 text-amber-900 border-amber-200' };
+            return { texto: 'Nacional / Autonómico', clase: 'bg-sky-100 text-sky-800 border-sky-200' };
+        }
+
+        function obtenerNombreObraFestivo(idObra) {
+            if (!idObra) return 'Todas las obras';
+            const obra = listaObrasGlobalAdmin.find(o => String(o.id_obra) === String(idObra));
+            return obra ? obra.nombre : `Obra #${idObra}`;
+        }
+
+        function renderizarListaFestivos() {
+            const contenedor = document.getElementById('listaFestivosAdmin');
+            if (!contenedor) return;
+
+            const anoSel = document.getElementById('filtroAnoFestivos')?.value || 'todos';
+            const filtrados = festivosGlobalAdmin
+                .filter(f => anoSel === 'todos' || f.fecha.startsWith(`${anoSel}-`))
+                .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+            if (filtrados.length === 0) {
+                contenedor.innerHTML = '<div class="p-4 text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200/70 text-center">No hay festivos registrados para el año seleccionado. Añade festivos anuales o días de convenio arriba.</div>';
+                return;
+            }
+
+            contenedor.innerHTML = filtrados.map(f => {
+                const [anio, mes, dia] = f.fecha.split('-');
+                const fechaBonita = `${dia}/${mes}/${anio}`;
+                const badge = obtenerEtiquetaTipoFestivo(f.tipo);
+                const ambitoObra = obtenerNombreObraFestivo(f.id_obra);
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-slate-50 rounded-xl border border-slate-200/90 text-xs transition">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">📅 ${fechaBonita}</span>
+                                <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badge.clase}">${badge.texto}</span>
+                                <span class="text-[11px] font-semibold text-slate-500">🏗️ ${ambitoObra}</span>
+                            </div>
+                            <div class="font-semibold text-slate-800">${f.descripcion}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                            <button type="button" onclick="prepararEdicionFestivo('${String(f.id_festivo).replace(/'/g, "\\'")}')" class="bg-blue-50 hover:bg-blue-100 text-[#004b87] border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition">✏️ Editar</button>
+                            <button type="button" onclick="eliminarFestivo('${String(f.id_festivo).replace(/'/g, "\\'")}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg font-bold transition">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function prepararEdicionFestivo(idFestivo) {
+            const festivo = festivosGlobalAdmin.find(f => String(f.id_festivo) === String(idFestivo));
+            if (!festivo) return;
+
+            document.getElementById('festivoEditId').value = festivo.id_festivo;
+            document.getElementById('festivoFecha').value = festivo.fecha;
+            document.getElementById('festivoTipo').value = festivo.tipo;
+            document.getElementById('festivoObra').value = festivo.id_obra || '';
+            document.getElementById('festivoDescripcion').value = festivo.descripcion;
+            document.getElementById('btnGuardarFestivo').innerHTML = '💾 Actualizar Festivo';
+            document.getElementById('btnCancelarFestivo').classList.remove('hidden');
+        }
+
+        function resetearFormularioFestivo() {
+            document.getElementById('festivoEditId').value = '';
+            document.getElementById('festivoFecha').value = '';
+            document.getElementById('festivoTipo').value = 'convenio';
+            document.getElementById('festivoObra').value = '';
+            document.getElementById('festivoDescripcion').value = '';
+            document.getElementById('btnGuardarFestivo').innerHTML = '➕ Añadir Festivo';
+            document.getElementById('btnCancelarFestivo').classList.add('hidden');
+        }
+
+        async function guardarFestivo(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('festivoEditId').value.trim();
+            const fecha = document.getElementById('festivoFecha').value;
+            const tipo = document.getElementById('festivoTipo').value;
+            const id_obra = document.getElementById('festivoObra').value;
+            const descripcion = document.getElementById('festivoDescripcion').value.trim();
+
+            if (!fecha || !descripcion) {
+                alert('⚠️ Indica la fecha y el motivo del festivo.');
+                return;
+            }
+
+            const payload = {
+                fecha,
+                tipo,
+                descripcion,
+                id_obra: id_obra ? parseInt(id_obra, 10) : null
+            };
+
+            let guardadoRemoto = false;
+            try {
+                const url = editId ? `/api/admin/festivos/${encodeURIComponent(editId)}` : '/api/admin/festivos';
+                const method = editId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success) {
+                        guardadoRemoto = true;
+                        if (data.festivo) {
+                            const norm = normalizarFestivo(data.festivo);
+                            if (editId) {
+                                festivosGlobalAdmin = festivosGlobalAdmin.map(f => String(f.id_festivo) === String(editId) ? norm : f);
+                            } else {
+                                festivosGlobalAdmin.push(norm);
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                // Respaldo local automático si no hay endpoint en servidor
+            }
+
+            if (!guardadoRemoto) {
+                if (editId) {
+                    festivosGlobalAdmin = festivosGlobalAdmin.map(f => {
+                        if (String(f.id_festivo) === String(editId)) {
+                            return normalizarFestivo({ ...f, ...payload, id_festivo: editId });
+                        }
+                        return f;
+                    });
+                } else {
+                    festivosGlobalAdmin.push(normalizarFestivo({
+                        ...payload,
+                        id_festivo: `fest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+                    }));
+                }
+            }
+
+            guardarFestivosLocales(festivosGlobalAdmin);
+            poblarSelectorAnosFestivos();
+            if (fecha.length >= 4) {
+                const selAno = document.getElementById('filtroAnoFestivos');
+                if (selAno && selAno.value !== 'todos') {
+                    selAno.value = fecha.slice(0, 4);
+                }
+            }
+            renderizarListaFestivos();
+            resetearFormularioFestivo();
+
+            if (!document.getElementById('contenedorMatrizQuincena').classList.contains('hidden')) {
+                await verQuincenaEnPantalla();
+            }
+        }
+
+        async function eliminarFestivo(idFestivo) {
+            if (!confirm('¿Seguro que deseas eliminar este festivo?')) return;
+
+            try {
+                await fetch(`/api/admin/festivos/${encodeURIComponent(idFestivo)}`, { method: 'DELETE' });
+            } catch (err) {
+                // Respaldo local automático
+            }
+
+            festivosGlobalAdmin = festivosGlobalAdmin.filter(f => String(f.id_festivo) !== String(idFestivo));
+            guardarFestivosLocales(festivosGlobalAdmin);
+            poblarSelectorAnosFestivos();
+            renderizarListaFestivos();
+
+            if (document.getElementById('festivoEditId').value === String(idFestivo)) {
+                resetearFormularioFestivo();
+            }
+
+            if (!document.getElementById('contenedorMatrizQuincena').classList.contains('hidden')) {
+                await verQuincenaEnPantalla();
+            }
+        }
+
+        function buscarFestivoParaFechaYobra(fechaStr, idObra) {
+            return festivosGlobalAdmin.find(f => {
+                if (f.fecha !== fechaStr) return false;
+                if (!f.id_obra) return true;
+                return String(f.id_obra) === String(idObra);
+            }) || null;
         }
 
         async function cargarAlertas() {
@@ -1899,7 +2228,8 @@
         function descargarInforme() {
             const rango = obtenerRangoQuincenaSeleccionado();
             if (!rango) return;
-            window.location.href = `/api/admin/exportar?inicio=${rango.inicio}&fin=${rango.fin}`;
+            const festivosParam = encodeURIComponent(JSON.stringify(festivosGlobalAdmin));
+            window.location.href = `/api/admin/exportar?inicio=${rango.inicio}&fin=${rango.fin}&festivos=${festivosParam}`;
         }
 
         function cerrarMatrizQuincena() {
@@ -1950,6 +2280,7 @@
                 data.partes.forEach(p => {
                     if (!obrasMap.has(p.id_obra)) {
                         obrasMap.set(p.id_obra, {
+                            id_obra: p.id_obra,
                             nombre: p.obra_nombre,
                             operarios: new Map()
                         });
@@ -1986,12 +2317,28 @@
                                             <th class="border border-slate-200 px-3 py-2 text-left whitespace-nowrap">Operario</th>
                                             <th class="border border-slate-200 px-2 py-2 text-left whitespace-nowrap">Categoría</th>
                                             <th class="border border-slate-200 px-3 py-2 text-left whitespace-nowrap">Obra</th>
-                                            ${diasArray.map(d => `<th class="border border-slate-200 px-2 py-1.5 text-center min-w-[32px]">${letrasDiasMap[d.getDay()]}</th>`).join('')}
+                                            ${diasArray.map(d => {
+                                                const fStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                                                const fest = buscarFestivoParaFechaYobra(fStr, obra.id_obra);
+                                                const esFinde = d.getDay() === 0 || d.getDay() === 6;
+                                                const marcarRojo = Boolean(fest) || esFinde;
+                                                const titulo = fest ? `${fest.descripcion} (${obtenerEtiquetaTipoFestivo(fest.tipo).texto})` : (esFinde ? 'Fin de semana' : '');
+                                                const claseCab = marcarRojo ? 'bg-red-600 text-white' : '';
+                                                return `<th title="${titulo.replace(/"/g, '&quot;')}" class="border border-slate-200 px-2 py-1.5 text-center min-w-[32px] ${claseCab}">${letrasDiasMap[d.getDay()]}</th>`;
+                                            }).join('')}
                                             <th class="border border-slate-200 px-3 py-2 text-center whitespace-nowrap">Total Horas</th>
                                         </tr>
                                         <tr class="bg-sky-100/80 text-[#004b87] font-extrabold">
                                             <th colspan="4" class="border border-slate-200 px-3 py-2 text-left text-xs">🏗️ ${obra.nombre}</th>
-                                            ${diasArray.map(d => `<th class="border border-slate-200 px-2 py-1.5 text-center">${d.getDate()}</th>`).join('')}
+                                            ${diasArray.map(d => {
+                                                const fStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                                                const fest = buscarFestivoParaFechaYobra(fStr, obra.id_obra);
+                                                const esFinde = d.getDay() === 0 || d.getDay() === 6;
+                                                const marcarRojo = Boolean(fest) || esFinde;
+                                                const titulo = fest ? `${fest.descripcion} (${obtenerEtiquetaTipoFestivo(fest.tipo).texto})` : (esFinde ? 'Fin de semana' : '');
+                                                const claseNum = marcarRojo ? 'bg-red-600 text-white' : '';
+                                                return `<th title="${titulo.replace(/"/g, '&quot;')}" class="border border-slate-200 px-2 py-1.5 text-center ${claseNum}">${d.getDate()}</th>`;
+                                            }).join('')}
                                             <th class="border border-slate-200 px-2 py-1.5"></th>
                                         </tr>
                                     </thead>
@@ -2005,10 +2352,12 @@
                         diasArray.forEach(d => {
                             const fStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                             const celdaData = op.dias[fStr];
-                            const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
+                            const festivoDia = buscarFestivoParaFechaYobra(fStr, obra.id_obra);
+                            const esDiaNoLaborableRojo = (d.getDay() === 0 || d.getDay() === 6) || Boolean(festivoDia);
 
                             let contenido = '';
-                            let estiloCelda = esFinDeSemana ? 'bg-red-600 text-white font-bold' : 'text-slate-800';
+                            let estiloCelda = esDiaNoLaborableRojo ? 'bg-red-600 text-white font-bold' : 'text-slate-800';
+                            let tituloCelda = festivoDia ? `${festivoDia.descripcion} (${obtenerEtiquetaTipoFestivo(festivoDia.tipo).texto})` : '';
 
                             if (celdaData) {
                                 if (celdaData.tipo === 'vacaciones') {
@@ -2030,7 +2379,7 @@
                                 }
                             }
 
-                            celdasDiasHtml += `<td class="border border-slate-200 px-1.5 py-2 text-center ${estiloCelda}">${contenido}</td>`;
+                            celdasDiasHtml += `<td title="${tituloCelda.replace(/"/g, '&quot;')}" class="border border-slate-200 px-1.5 py-2 text-center ${estiloCelda}">${contenido}</td>`;
                         });
 
                         totalHorasObra += sumaOp;
