@@ -20,7 +20,6 @@
             }
             body * { visibility: hidden; }
             
-            /* Solo se muestra el panel de resultados o la plantilla individual según corresponda */
             #panelResultados:not(.hidden), #panelResultados:not(.hidden) *, 
             #plantillaListadoImpresion:not(.hidden), #plantillaListadoImpresion:not(.hidden) *,
             #plantillaParteIndividual:not(.hidden), #plantillaParteIndividual:not(.hidden) * { 
@@ -67,7 +66,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans">
+<body class="bg-slate-100 font-sans text-slate-800 antialiased">
     <script>
         (function() {
             const usuarioId = localStorage.getItem('usuario_id');
@@ -97,7 +96,7 @@
         <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden"></div>
 
         <div class="flex-1 flex flex-col overflow-hidden w-full">
-            <header class="bg-white p-4 md:p-6 shadow-sm flex justify-between items-center z-10 border-b border-gray-200">
+            <header class="bg-white p-4 md:p-6 shadow-sm flex justify-between items-center z-10 border-b border-slate-200">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-yellow-100 text-[#004b87] hover:bg-yellow-200 transition font-bold md:hidden">☰</button>
                     <div class="w-10 h-10 bg-[#ffcc00] rounded-xl flex items-center justify-center font-black text-[#004b87] border-2 border-[#004b87]">CSV</div>
@@ -109,83 +108,148 @@
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50 space-y-6">
+            <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50 space-y-6">
                 
                 <!-- VISTA 1: CONSULTA DE OBRAS -->
-                <section id="seccion-consulta" class="vista-panel space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <section id="seccion-consulta" class="vista-panel space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
                         <h2 class="text-lg font-bold text-[#004b87] mb-2">Control de Cuadrillas</h2>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
                             <div class="relative">
                                 <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Obra Asignada</label>
-                                <input type="text" id="buscadorObraConsulta" placeholder="Escribe para buscar obra..." oninput="filtrarObrasPrediccion('Consulta', this.value)" class="w-full border p-2.5 rounded-lg bg-white text-sm outline-none font-semibold" autocomplete="off" />
+                                <input type="text" id="buscadorObraConsulta" placeholder="Escribe para buscar obra..." oninput="filtrarObrasPrediccion('Consulta', this.value)" class="w-full border border-slate-300 p-2.5 rounded-xl bg-white text-sm outline-none font-semibold" autocomplete="off" />
                                 <div id="listaObrasConsultaResultados" class="absolute z-20 left-0 right-0 mt-1 border rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-gray-100 shadow-xl hidden"></div>
                                 <input type="hidden" id="filtroObra" />
                             </div>
-                            <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Desde</label><input type="date" id="filtroInicio" class="w-full border p-2.5 rounded-lg bg-white text-sm" /></div>
-                            <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Hasta</label><input type="date" id="filtroFin" class="w-full border p-2.5 rounded-lg bg-white text-sm" /></div>
+                            <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Desde</label><input type="date" id="filtroInicio" class="w-full border border-slate-300 p-2.5 rounded-xl bg-white text-sm" /></div>
+                            <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Hasta</label><input type="date" id="filtroFin" class="w-full border border-slate-300 p-2.5 rounded-xl bg-white text-sm" /></div>
                         </div>
                         <div class="flex flex-wrap gap-3">
-                            <button onclick="consultarTrabajos()" class="bg-[#ffcc00] text-[#004b87] font-bold text-sm px-6 py-3 rounded-lg shadow hover:bg-yellow-400 transition">📊 Consultar</button>
-                            <button onclick="imprimirListadoCompleto()" class="bg-[#004b87] text-white font-bold text-sm px-6 py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center gap-2"><span>📥</span> Descargar Todos en PDF</button>
+                            <button onclick="consultarTrabajos()" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-sm px-6 py-3 rounded-xl shadow-xs hover:bg-yellow-400 transition">📊 Consultar</button>
+                            <button onclick="imprimirListadoCompleto()" class="bg-[#004b87] text-white font-bold text-sm px-6 py-3 rounded-xl shadow-xs hover:bg-blue-900 transition flex items-center gap-2"><span>📥</span> Descargar Todos en PDF</button>
                         </div>
                     </div>
                     
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hidden" id="panelResultados">
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 hidden" id="panelResultados">
                         <div class="flex justify-between items-center mb-4 border-b pb-2"><h3 class="text-md font-bold text-[#004b87]">Desglose de Partes</h3><div class="text-sm font-bold bg-yellow-100 text-yellow-800 px-3 py-1 rounded">Total: <span id="statHoras">0</span>h</div></div>
                         <div id="listaPartes" class="space-y-3"></div>
                     </div>
                 </section>
 
-                <!-- VISTA 2: MIS PARTES -->
-                <section id="seccion-partes" class="vista-panel hidden space-y-6">
+                <!-- VISTA 2: MIS PARTES (DEDICACIÓN POR PORCENTAJE) -->
+                <section id="seccion-partes" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
+
+                    <!-- BARRA SUPERIOR DE OBJETIVO MENSUAL Y PROGRESO DE REPARTO -->
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-[#004b87]">Reparto Mensual de Dedicación por Obra</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Define tu total de horas del mes y repártelas entre obras. Los porcentajes se calculan con precisión para el control de dedicación.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-end gap-3 bg-amber-50/80 p-3 rounded-xl border border-amber-200/80">
+                                <div>
+                                    <label for="mesDedicacion" class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Mes de Reparto</label>
+                                    <input type="month" id="mesDedicacion" onchange="cambiarMesDedicacion()" class="border border-slate-300 px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-slate-800 outline-none focus:border-[#004b87]" />
+                                </div>
+                                <div>
+                                    <label for="inputHorasObjetivoMes" class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Total Horas Mensuales</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="inputHorasObjetivoMes" step="0.5" min="1" max="744" value="160" oninput="guardarYRecalcularObjetivoMes()" class="w-28 border border-slate-300 px-3 py-1.5 rounded-lg bg-white text-sm font-extrabold text-[#004b87] outline-none focus:border-[#004b87]" />
+                                        <span class="text-xs font-bold text-slate-600">h</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Barra de progreso principal -->
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-700">Repartido: <span id="textoHorasRepartidas" class="text-[#004b87] text-sm font-black">0.00h</span> / <span id="textoHorasObjetivo" class="text-slate-800">160.00h</span></span>
+                                    <span id="badgeEstadoReparto" class="px-2.5 py-0.5 rounded-full text-[11px] bg-blue-100 text-[#004b87]">0.00% completado</span>
+                                </div>
+                                <div id="textoHorasRestantes" class="text-slate-600">Pendiente por repartir: <span class="font-extrabold text-slate-900">160.00h</span></div>
+                            </div>
+
+                            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                                <div id="barraProgresoMensual" class="h-full bg-[#004b87] rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                            <h2 class="text-lg font-bold text-[#004b87] mb-2">Imputar Dedicación</h2>
+                        <!-- FORMULARIO DE IMPUTACIÓN -->
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                            <h2 class="text-lg font-bold text-[#004b87] mb-2">Imputar Dedicación a Obra</h2>
                             <form id="formParte" onsubmit="enviarMiParte(event)" class="space-y-4">
                                 <div class="relative">
                                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Obra Asignada</label>
-                                    <input type="text" id="buscadorObraImputacion" placeholder="Escribe para buscar obra..." oninput="filtrarObrasPrediccion('Imputacion', this.value)" required class="w-full border p-3 rounded-xl text-sm bg-gray-50 font-semibold outline-none" autocomplete="off" />
+                                    <input type="text" id="buscadorObraImputacion" placeholder="Escribe para buscar obra..." oninput="filtrarObrasPrediccion('Imputacion', this.value)" required class="w-full border border-slate-300 p-3 rounded-xl text-sm bg-slate-50 font-semibold outline-none focus:border-[#004b87]" autocomplete="off" />
                                     <div id="listaObrasImputacionResultados" class="absolute z-20 left-0 right-0 mt-1 border rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-gray-100 shadow-xl hidden"></div>
                                     <input type="hidden" id="miObraSelect" required />
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
-                                    <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Fecha Inicio</label><input type="date" id="miFechaInicio" required class="w-full border p-3 rounded-xl text-sm bg-gray-50" /></div>
-                                    <div id="contenedorFechaFin"><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Fecha Fin (Opcional)</label><input type="date" id="miFechaFin" class="w-full border p-3 rounded-xl text-sm bg-gray-50" /></div>
+                                    <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Fecha Inicio</label><input type="date" id="miFechaInicio" onchange="sincronizarMesDesdeFecha(this.value)" required class="w-full border border-slate-300 p-3 rounded-xl text-sm bg-slate-50" /></div>
+                                    <div id="contenedorFechaFin"><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Fecha Fin (Opcional)</label><input type="date" id="miFechaFin" class="w-full border border-slate-300 p-3 rounded-xl text-sm bg-slate-50" /></div>
                                 </div>
-                                <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Total Horas</label><input type="number" id="miHorasInput" step="0.5" min="0.5" max="300" value="8" required class="w-full border p-3 rounded-xl text-sm bg-gray-50" /></div>
-                                <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Detalle</label><textarea id="miTareasInput" rows="2" required placeholder="Labores..." class="w-full border p-3 rounded-xl text-sm bg-gray-50"></textarea></div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="block text-xs font-bold text-[#004b87] uppercase">Horas a Repartir</label>
+                                        <span id="previewPorcentajeParte" class="text-xs font-extrabold text-[#004b87] bg-amber-100 px-2.5 py-0.5 rounded-md">Equivale al 5.00% del mes</span>
+                                    </div>
+                                    <input type="number" id="miHorasInput" step="0.25" min="0.25" max="744" value="8" oninput="actualizarPreviewPorcentajeParte()" required class="w-full border border-slate-300 p-3 rounded-xl text-sm bg-slate-50 font-bold" />
+                                </div>
+                                <div><label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Detalle</label><textarea id="miTareasInput" rows="2" required placeholder="Labores realizadas en la obra..." class="w-full border border-slate-300 p-3 rounded-xl text-sm bg-slate-50"></textarea></div>
                                 <div id="mensajeFeedback" class="hidden p-3 text-xs font-semibold rounded text-center"></div>
                                 <div class="flex gap-2">
-                                    <button type="submit" id="btnSubmitParte" class="flex-1 bg-[#ffcc00] text-[#004b87] font-extrabold text-sm py-3.5 rounded-xl shadow-md">🚀 Guardar</button>
-                                    <button type="button" id="btnCancelarEdicion" onclick="cancelarEdicion()" class="hidden bg-gray-200 text-gray-700 font-bold text-sm px-4 rounded-xl">Cancelar</button>
+                                    <button type="submit" id="btnSubmitParte" class="flex-1 bg-[#ffcc00] text-[#004b87] font-extrabold text-sm py-3.5 rounded-xl shadow-xs hover:bg-yellow-400 transition">🚀 Guardar Dedicación</button>
+                                    <button type="button" id="btnCancelarEdicion" onclick="cancelarEdicion()" class="hidden bg-slate-200 text-slate-700 font-bold text-sm px-4 rounded-xl">Cancelar</button>
                                 </div>
                             </form>
                         </div>
 
                         <div class="flex flex-col gap-6">
-                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                                <h2 class="text-lg font-bold text-[#004b87] mb-2">Resumen Período Seleccionado</h2>
-                                <div class="bg-gray-50 rounded-lg border p-4"><table class="w-full text-left"><thead><tr class="border-b-2"><th class="pb-2 text-xs font-bold uppercase text-gray-500">Obra</th><th class="pb-2 text-xs font-bold uppercase text-gray-500 text-center">Horas</th><th class="pb-2 text-xs font-bold uppercase text-[#004b87] text-center">%</th></tr></thead><tbody id="tbodyResumen"></tbody></table></div>
-                                <div class="mt-4 flex justify-between items-center bg-blue-50 p-4 rounded-lg border"><span class="font-bold text-[#004b87]">Total:</span><span class="font-black text-xl text-[#004b87]" id="totalHorasMes">0h</span></div>
+                            <!-- RESUMEN CON PORCENTAJES EXACTOS -->
+                            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h2 class="text-lg font-bold text-[#004b87]">Porcentaje de Dedicación por Obra</h2>
+                                    <span id="totalPorcentajeResumen" class="text-xs font-black bg-[#ffcc00] text-[#004b87] px-2.5 py-1 rounded-lg">0.00%</span>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 bg-slate-100/80">
+                                                <th class="p-2.5 text-[11px] font-bold uppercase text-slate-600">Obra</th>
+                                                <th class="p-2.5 text-[11px] font-bold uppercase text-slate-600 text-center">Horas</th>
+                                                <th class="p-2.5 text-[11px] font-bold uppercase text-[#004b87] text-right">% Exacto</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyResumen" class="divide-y divide-slate-200/70 bg-white"></tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center bg-blue-50/80 px-4 py-3 rounded-xl border border-blue-100">
+                                    <span class="font-bold text-[#004b87] text-sm">Total Repartido:</span>
+                                    <span class="font-black text-xl text-[#004b87]" id="totalHorasMes">0h</span>
+                                </div>
                             </div>
 
                             <!-- HISTORIAL CON SELECTOR DE RANGO DE FECHAS -->
-                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex-1 flex flex-col">
+                            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 flex-1 flex flex-col">
                                 <h2 class="text-lg font-bold text-[#004b87] mb-2">Historial de Partes</h2>
                                 
-                                <div class="grid grid-cols-2 gap-2 mb-3 bg-gray-50 p-3 rounded-lg border">
+                                <div class="grid grid-cols-2 gap-2 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                                     <div>
                                         <label class="block text-[9px] font-bold text-[#004b87] uppercase">Desde</label>
-                                        <input type="date" id="historialFechaInicio" onchange="cargarMiResumenMensual()" class="w-full border p-1.5 rounded bg-white text-xs outline-none" />
+                                        <input type="date" id="historialFechaInicio" onchange="cargarMiResumenMensual()" class="w-full border border-slate-300 p-1.5 rounded-lg bg-white text-xs outline-none" />
                                     </div>
                                     <div>
                                         <label class="block text-[9px] font-bold text-[#004b87] uppercase">Hasta</label>
-                                        <input type="date" id="historialFechaFin" onchange="cargarMiResumenMensual()" class="w-full border p-1.5 rounded bg-white text-xs outline-none" />
+                                        <input type="date" id="historialFechaFin" onchange="cargarMiResumenMensual()" class="w-full border border-slate-300 p-1.5 rounded-lg bg-white text-xs outline-none" />
                                     </div>
                                 </div>
 
-                                <div id="listaMisPartesRaw" class="space-y-3 overflow-y-auto max-h-64 pr-2 flex-1"></div>
+                                <div id="listaMisPartesRaw" class="space-y-2.5 overflow-y-auto max-h-64 pr-1 flex-1"></div>
                             </div>
                         </div>
                     </div>
@@ -270,18 +334,190 @@
         let editandoIdParte = null;
         let listaObrasJefeGlobal = [];
         let partesConsultaGlobal = [];
+        let ultimaSumaHorasMes = 0;
+        let ultimoMapaObrasMes = {};
 
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebar-backdrop').classList.toggle('hidden'); }
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
 
         function cambiarVista(nombreVista) {
             document.querySelectorAll('.vista-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`seccion-${nombreVista}`).classList.remove('hidden');
             document.getElementById('titulo-seccion').textContent = nombresSecciones[nombreVista];
-            document.querySelectorAll('nav button').forEach(btn => { btn.classList.remove('bg-yellow-400', 'font-bold', 'shadow-sm'); btn.classList.add('opacity-80'); });
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-yellow-400', 'font-bold', 'shadow-sm');
+                btn.classList.add('opacity-80');
+            });
             const botonActivo = document.getElementById(`btn-${nombreVista}`);
-            botonActivo.classList.add('bg-yellow-400', 'font-bold', 'shadow-sm'); botonActivo.classList.remove('opacity-80');
+            botonActivo.classList.add('bg-yellow-400', 'font-bold', 'shadow-sm');
+            botonActivo.classList.remove('opacity-80');
             if (window.innerWidth < 768) toggleSidebar();
-            if (nombreVista === 'partes') { cargarMiResumenMensual(); cancelarEdicion(); }
+            if (nombreVista === 'partes') {
+                cargarObjetivoMesGuardado();
+                actualizarPreviewPorcentajeParte();
+                cargarMiResumenMensual();
+                cancelarEdicion();
+            }
+        }
+
+        function getClaveObjetivoMes() {
+            const idJefe = localStorage.getItem('usuario_id') || 'default';
+            const mesVal = document.getElementById('mesDedicacion')?.value || new Date().toISOString().slice(0, 7);
+            return `csv_objetivo_horas_jefe_${idJefe}_${mesVal}`;
+        }
+
+        function cargarObjetivoMesGuardado() {
+            const inputObj = document.getElementById('inputHorasObjetivoMes');
+            if (!inputObj) return;
+            const guardado = localStorage.getItem(getClaveObjetivoMes());
+            const valor = guardado && parseFloat(guardado) > 0 ? parseFloat(guardado) : 160;
+            inputObj.value = valor;
+        }
+
+        function obtenerObjetivoMesActual() {
+            const raw = parseFloat(document.getElementById('inputHorasObjetivoMes')?.value);
+            return !isNaN(raw) && raw > 0 ? raw : 160;
+        }
+
+        function guardarYRecalcularObjetivoMes() {
+            const val = obtenerObjetivoMesActual();
+            localStorage.setItem(getClaveObjetivoMes(), String(val));
+            actualizarPreviewPorcentajeParte();
+            renderizarBarraYPorcentajes(ultimaSumaHorasMes, ultimoMapaObrasMes);
+        }
+
+        function sincronizarMesDesdeFecha(fechaStr) {
+            if (!fechaStr || fechaStr.length < 7) return;
+            const mesInput = document.getElementById('mesDedicacion');
+            const nuevoMes = fechaStr.slice(0, 7);
+            if (mesInput && mesInput.value !== nuevoMes) {
+                mesInput.value = nuevoMes;
+                aplicarRangoDelMesSeleccionado(nuevoMes);
+                cargarObjetivoMesGuardado();
+                actualizarPreviewPorcentajeParte();
+                cargarMiResumenMensual();
+            }
+        }
+
+        function aplicarRangoDelMesSeleccionado(mesStr) {
+            if (!mesStr || !/^\d{4}-\d{2}$/.test(mesStr)) return;
+            const [anio, mes] = mesStr.split('-').map(Number);
+            const primerDia = `${anio}-${String(mes).padStart(2, '0')}-01`;
+            const ultimoDiaNum = new Date(anio, mes, 0).getDate();
+            const ultimoDia = `${anio}-${String(mes).padStart(2, '0')}-${String(ultimoDiaNum).padStart(2, '0')}`;
+            document.getElementById('historialFechaInicio').value = primerDia;
+            document.getElementById('historialFechaFin').value = ultimoDia;
+        }
+
+        function cambiarMesDedicacion() {
+            const mesStr = document.getElementById('mesDedicacion').value;
+            if (!mesStr) return;
+            aplicarRangoDelMesSeleccionado(mesStr);
+            cargarObjetivoMesGuardado();
+            actualizarPreviewPorcentajeParte();
+            cargarMiResumenMensual();
+        }
+
+        function actualizarPreviewPorcentajeParte() {
+            const horasParte = parseFloat(document.getElementById('miHorasInput')?.value) || 0;
+            const objetivo = obtenerObjetivoMesActual();
+            const pct = objetivo > 0 ? ((horasParte / objetivo) * 100) : 0;
+            const badge = document.getElementById('previewPorcentajeParte');
+            if (badge) {
+                badge.textContent = `Equivale al ${pct.toFixed(2)}% del mes`;
+            }
+        }
+
+        function calcularPorcentajesExactos(mapObras, objetivoMes) {
+            const entries = Object.entries(mapObras);
+            if (entries.length === 0 || objetivoMes <= 0) return [];
+
+            // Calculamos porcentajes exactos con 2 decimales y ajustamos la última partida para evitar desvíos de redondeo
+            const items = entries.map(([obra, horas]) => {
+                const horasNum = parseFloat(horas || 0);
+                const pctExacto = (horasNum / objetivoMes) * 100;
+                return {
+                    obra,
+                    horas: horasNum,
+                    pctExacto,
+                    pctRedondeado: Number(pctExacto.toFixed(2))
+                };
+            });
+
+            const sumaHoras = items.reduce((acc, it) => acc + it.horas, 0);
+            if (Math.abs(sumaHoras - objetivoMes) < 0.0001 && items.length > 0) {
+                const sumaPctSinUltimo = items
+                    .slice(0, -1)
+                    .reduce((acc, it) => acc + it.pctRedondeado, 0);
+                items[items.length - 1].pctRedondeado = Number(Math.max(0, 100 - sumaPctSinUltimo).toFixed(2));
+            }
+
+            return items;
+        }
+
+        function renderizarBarraYPorcentajes(totalHoras, mapObras) {
+            const objetivo = obtenerObjetivoMesActual();
+            const pctTotalExacto = objetivo > 0 ? ((totalHoras / objetivo) * 100) : 0;
+            const pctBarra = Math.min(Math.max(pctTotalExacto, 0), 100);
+            const restantes = Math.max(objetivo - totalHoras, 0);
+            const excedido = totalHoras > objetivo;
+
+            document.getElementById('textoHorasRepartidas').textContent = `${totalHoras.toFixed(2)}h`;
+            document.getElementById('textoHorasObjetivo').textContent = `${objetivo.toFixed(2)}h`;
+            document.getElementById('textoHorasRestantes').innerHTML = excedido
+                ? `<span class="text-red-700 font-extrabold">Excedido en ${(totalHoras - objetivo).toFixed(2)}h</span>`
+                : `Pendiente por repartir: <span class="font-extrabold text-slate-900">${restantes.toFixed(2)}h</span>`;
+
+            const badge = document.getElementById('badgeEstadoReparto');
+            badge.textContent = `${pctTotalExacto.toFixed(2)}% completado`;
+            badge.className = excedido
+                ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700'
+                : pctTotalExacto >= 99.99
+                    ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+                    : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#004b87]';
+
+            const barra = document.getElementById('barraProgresoMensual');
+            barra.style.width = `${pctBarra}%`;
+            barra.className = excedido
+                ? 'h-full bg-red-600 rounded-full transition-all duration-300'
+                : pctTotalExacto >= 99.99
+                    ? 'h-full bg-emerald-600 rounded-full transition-all duration-300'
+                    : 'h-full bg-[#004b87] rounded-full transition-all duration-300';
+
+            const tbody = document.getElementById('tbodyResumen');
+            const itemsPct = calcularPorcentajesExactos(mapObras, objetivo);
+
+            if (itemsPct.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">Sin dedicación registrada en el rango seleccionado.</td></tr>';
+                document.getElementById('totalPorcentajeResumen').textContent = '0.00%';
+                document.getElementById('totalHorasMes').textContent = '0.00h';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            let sumaPctMostrada = 0;
+
+            itemsPct.forEach(item => {
+                sumaPctMostrada = Number((sumaPctMostrada + item.pctRedondeado).toFixed(2));
+                const anchoBarraObra = Math.min(Math.max(item.pctRedondeado, 0), 100);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="p-3 text-xs font-bold text-[#004b87]">
+                            <div>${item.obra}</div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+                                <div class="h-full bg-[#ffcc00] rounded-full" style="width: ${anchoBarraObra}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-3 text-center text-xs font-semibold text-slate-700 whitespace-nowrap">${item.horas.toFixed(2)}h</td>
+                        <td class="p-3 text-right font-extrabold text-xs text-[#004b87] bg-amber-50/60 whitespace-nowrap">${item.pctRedondeado.toFixed(2)}%</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('totalPorcentajeResumen').textContent = `${sumaPctMostrada.toFixed(2)}%`;
+            document.getElementById('totalHorasMes').textContent = `${totalHoras.toFixed(2)}h`;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -295,11 +531,12 @@
             document.getElementById('filtroInicio').value = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
             document.getElementById('filtroFin').value = hoy.toISOString().split('T')[0];
             document.getElementById('miFechaInicio').value = hoy.toISOString().split('T')[0];
-            
-            const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
-            const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split('T')[0];
-            document.getElementById('historialFechaInicio').value = primerDiaMes;
-            document.getElementById('historialFechaFin').value = ultimoDiaMes;
+
+            const mesActualStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('mesDedicacion').value = mesActualStr;
+            aplicarRangoDelMesSeleccionado(mesActualStr);
+            cargarObjetivoMesGuardado();
+            actualizarPreviewPorcentajeParte();
 
             try {
                 const res = await fetch(`/api/jefe/${idJefe}/obras`);
@@ -365,7 +602,7 @@
                     let totalHoras = 0;
                     data.partes.forEach((p, index) => {
                         totalHoras += parseFloat(p.horas || 0);
-                        const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+                        const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 });
                         const fechaParte = p.fecha ? new Date(p.fecha).toLocaleDateString('es-ES') : 'N/A';
                         
                         contenedor.innerHTML += `
@@ -383,7 +620,7 @@
                                 </button>
                             </div>`;
                     });
-                    document.getElementById('statHoras').textContent = totalHoras.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+                    document.getElementById('statHoras').textContent = totalHoras.toLocaleString('es-ES', { maximumFractionDigits: 2 });
                 } else {
                     partesConsultaGlobal = [];
                     contenedor.innerHTML = '<div class="p-4 bg-gray-50 text-center text-sm border rounded-lg">No hay partes registrados para esta obra en el rango de fechas seleccionado.</div>';
@@ -398,17 +635,14 @@
                 return;
             }
 
-            // Rellenar datos de cabecera de la plantilla de listado
             const nombreJefe = localStorage.getItem('usuario_nombre') || 'Jefe de Obra';
             document.getElementById('printListadoJefe').textContent = nombreJefe;
             document.getElementById('printListadoEmision').textContent = new Date().toLocaleDateString('es-ES');
             document.getElementById('printListadoTotalHoras').textContent = document.getElementById('statHoras').textContent;
 
-            // Construir los bloques agrupados por día de manera limpia
             const contenedorImpresion = document.getElementById('contenedorPartesImpresion');
             contenedorImpresion.innerHTML = '';
 
-            // Agrupar partes por fecha
             const gruposPorFecha = {};
             partesConsultaGlobal.forEach(p => {
                 const fechaStr = p.fecha ? new Date(p.fecha).toLocaleDateString('es-ES') : 'Fecha no especificada';
@@ -416,11 +650,10 @@
                 gruposPorFecha[fechaStr].push(p);
             });
 
-            // Generar estructura de impresión limpia por bloques de días
             for (const [fecha, partesDia] of Object.entries(gruposPorFecha)) {
                 let htmlPartesDia = '';
                 partesDia.forEach(p => {
-                    const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+                    const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 });
                     htmlPartesDia += `
                         <div class="bg-gray-50 p-3.5 rounded-lg border border-gray-200 mb-2.5 print-item">
                             <div class="flex justify-between items-center text-sm font-bold text-gray-900 border-b pb-1.5 mb-1.5">
@@ -444,7 +677,6 @@
                     </div>`;
             }
 
-            // Ocultar otros paneles y mostrar la plantilla de listado para imprimir
             document.getElementById('panelResultados').classList.add('hidden');
             document.getElementById('plantillaParteIndividual').classList.add('hidden');
             
@@ -463,7 +695,7 @@
 
             const nombreJefe = localStorage.getItem('usuario_nombre') || 'Jefe de Obra';
             const fechaParte = p.fecha ? new Date(p.fecha).toLocaleDateString('es-ES') : 'N/A';
-            const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+            const horasLimpias = parseFloat(p.horas || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 });
 
             document.getElementById('panelResultados').classList.add('hidden');
             document.getElementById('plantillaListadoImpresion').classList.add('hidden');
@@ -493,6 +725,7 @@
             document.getElementById('miHorasInput').value = horas;
             document.getElementById('miTareasInput').value = tareas;
             document.getElementById('contenedorFechaFin').classList.add('hidden');
+            actualizarPreviewPorcentajeParte();
             const btn = document.getElementById('btnSubmitParte');
             btn.textContent = '💾 Actualizar';
             document.getElementById('btnCancelarEdicion').classList.remove('hidden');
@@ -506,8 +739,9 @@
             document.getElementById('buscadorObraImputacion').value = '';
             document.getElementById('miObraSelect').value = '';
             document.getElementById('contenedorFechaFin').classList.remove('hidden');
+            actualizarPreviewPorcentajeParte();
             const btn = document.getElementById('btnSubmitParte');
-            btn.textContent = '🚀 Guardar';
+            btn.textContent = '🚀 Guardar Dedicación';
             document.getElementById('btnCancelarEdicion').classList.add('hidden');
             document.getElementById('mensajeFeedback').classList.add('hidden');
         }
@@ -543,7 +777,7 @@
                         body: JSON.stringify({ horas: totalHoras, tareas, id_obra: idObra, fecha: fechaInicio }) 
                     });
                     if ((await res.json()).success) {
-                        feedback.textContent = '✅ Actualizado correctamente'; 
+                        feedback.textContent = '✅ Dedicación actualizada correctamente'; 
                         feedback.className = 'p-3 text-xs font-semibold rounded text-center bg-green-50 text-green-700 block mt-4';
                         cancelarEdicion(); 
                         cargarMiResumenMensual(); 
@@ -567,12 +801,13 @@
 
                     const data = await res.json();
                     if (data.success) {
-                        feedback.textContent = '✅ Parte guardado con éxito.'; 
+                        feedback.textContent = '✅ Dedicación guardada con éxito.'; 
                         feedback.className = 'p-3 text-xs font-semibold rounded text-center bg-green-50 text-green-700 block mt-4';
                         document.getElementById('miTareasInput').value = '';
                         document.getElementById('miFechaFin').value = '';
                         document.getElementById('buscadorObraImputacion').value = '';
                         document.getElementById('miObraSelect').value = '';
+                        actualizarPreviewPorcentajeParte();
                         cargarMiResumenMensual();
                     } else {
                         feedback.textContent = '❌ Error al guardar el parte.'; 
@@ -598,44 +833,46 @@
                 const res = await fetch(`/api/admin/partes-filtrados?id_usuario=${id_usuario}&fecha_inicio=${fechaInicio}&fecha_fin=${fechaFin}`);
                 const data = await res.json();
                 if (data.success) {
-                    const tbody = document.getElementById('tbodyResumen'); tbody.innerHTML = '';
-                    const contenedorHistorial = document.getElementById('listaMisPartesRaw'); contenedorHistorial.innerHTML = '';
+                    const contenedorHistorial = document.getElementById('listaMisPartesRaw');
+                    contenedorHistorial.innerHTML = '';
                     
-                    if(data.partes.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-gray-500 text-sm">Sin horas en este rango.</td></tr>';
-                        contenedorHistorial.innerHTML = '<div class="p-3 text-center text-gray-500 text-xs">Sin historial para las fechas seleccionadas.</div>';
-                        document.getElementById('totalHorasMes').textContent = '0h'; return;
+                    if (data.partes.length === 0) {
+                        ultimaSumaHorasMes = 0;
+                        ultimoMapaObrasMes = {};
+                        renderizarBarraYPorcentajes(0, {});
+                        contenedorHistorial.innerHTML = '<div class="p-3 text-center text-slate-400 text-xs">Sin historial para las fechas seleccionadas.</div>';
+                        return;
                     }
 
-                    const mapObras = {}; let totalMes = 0;
+                    const mapObras = {};
+                    let totalMes = 0;
+                    const objetivo = obtenerObjetivoMesActual();
+
                     data.partes.forEach(p => {
-                        const h = parseFloat(p.horas || 0); totalMes += h;
-                        if(!mapObras[p.obra_nombre]) mapObras[p.obra_nombre] = 0;
+                        const h = parseFloat(p.horas || 0);
+                        totalMes += h;
+                        if (!mapObras[p.obra_nombre]) mapObras[p.obra_nombre] = 0;
                         mapObras[p.obra_nombre] += h;
                         
-                        const horasLimpias = Number(p.horas).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+                        const horasLimpias = Number(h.toFixed(2)).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+                        const pctParte = objetivo > 0 ? ((h / objetivo) * 100).toFixed(2) : '0.00';
 
                         contenedorHistorial.innerHTML += `
-                            <div class="flex justify-between items-center bg-gray-50 p-3 border rounded-lg gap-2">
+                            <div class="flex justify-between items-center bg-slate-50 p-3 border border-slate-200/80 rounded-xl gap-2">
                                 <div class="overflow-hidden">
-                                    <div class="font-bold text-[#004b87] text-sm truncate">${p.obra_nombre} (${horasLimpias}h)</div>
-                                    <div class="text-[11px] text-gray-400">${p.fecha_registro} | ${p.tareas}</div>
+                                    <div class="font-bold text-[#004b87] text-sm truncate">${p.obra_nombre} <span class="text-slate-700">(${horasLimpias}h · ${pctParte}%)</span></div>
+                                    <div class="text-[11px] text-slate-500 truncate">${p.fecha_registro || ''} | ${p.tareas}</div>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="iniciarEdicion(${p.id_parte}, '${p.id_obra}', '${p.obra_nombre.replace(/'/g, "\\'")}', '${p.fecha.split('T')[0]}', ${p.horas}, '${p.tareas.replace(/'/g, "\\'")}')" class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded text-xs font-bold transition hover:bg-blue-200" title="Editar parte">✏️</button>
-                                    <button type="button" onclick="eliminarParte(${p.id_parte})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold transition hover:bg-red-200" title="Eliminar parte">🗑️</button>
+                                    <button type="button" onclick="iniciarEdicion(${p.id_parte}, '${p.id_obra}', '${p.obra_nombre.replace(/'/g, "\\'")}', '${p.fecha.split('T')[0]}', ${p.horas}, '${p.tareas.replace(/'/g, "\\'")}')" class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold transition hover:bg-blue-200" title="Editar parte">✏️</button>
+                                    <button type="button" onclick="eliminarParte(${p.id_parte})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-xs font-bold transition hover:bg-red-200" title="Eliminar parte">🗑️</button>
                                 </div>
                             </div>`;
                     });
 
-                    for(const [obra, horas] of Object.entries(mapObras)) {
-                        const horasObraRedondeadas = Number(horas.toFixed(1));
-                        const porcentaje = totalMes > 0 ? ((horas / totalMes) * 100).toFixed(1) : 0;
-                        tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-semibold text-[#004b87] text-xs">${obra}</td><td class="p-3 text-center text-sm">${horasObraRedondeadas}h</td><td class="p-3 text-center font-bold text-sm bg-yellow-50">${porcentaje}%</td></tr>`;
-                    }
-                    
-                    const totalMesRedondeado = Number(totalMes.toFixed(1));
-                    document.getElementById('totalHorasMes').textContent = totalMesRedondeado + 'h';
+                    ultimaSumaHorasMes = totalMes;
+                    ultimoMapaObrasMes = mapObras;
+                    renderizarBarraYPorcentajes(totalMes, mapObras);
                 }
             } catch(e) { console.error(e); }
         }
