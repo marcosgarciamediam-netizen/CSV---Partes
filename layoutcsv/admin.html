@@ -362,20 +362,29 @@
 
                 <!-- 6. VISTA: QUINCENA -->
                 <section id="seccion-quincena" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 max-w-xl">
-                        <h2 class="text-lg font-bold text-[#004b87] mb-2">Centro de Exportación Quincenal</h2>
-                        <p class="text-xs text-gray-600 mb-5">Selecciona el periodo para descargar el informe en formato matricial con colores y fines de semana en rojo.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 max-w-2xl">
+                        <h2 class="text-lg font-bold text-[#004b87] mb-2">Centro de Visualización y Exportación Quincenal</h2>
+                        <p class="text-xs text-gray-600 mb-5">Selecciona el periodo (y opcionalmente una obra) para visualizar la matriz en pantalla o descargar el Excel con colores y fines de semana en rojo.</p>
                         
                         <div class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Periodo de Exportación</label>
-                                <select id="selectorPeriodo" onchange="cambiarPeriodo()" class="w-full border border-gray-300 p-2.5 rounded-lg bg-gray-50 text-sm outline-none font-semibold">
-                                    <option value="q1_actual">1ª Quincena (Mes Actual)</option>
-                                    <option value="q2_actual">2ª Quincena (Mes Actual)</option>
-                                    <option value="q1_anterior">1ª Quincena (Mes Anterior)</option>
-                                    <option value="q2_anterior">2ª Quincena (Mes Anterior)</option>
-                                    <option value="personalizado">📅 Rango Personalizado (Calendario)</option>
-                                </select>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Periodo de Consulta</label>
+                                    <select id="selectorPeriodo" onchange="cambiarPeriodo()" class="w-full border border-gray-300 p-2.5 rounded-lg bg-gray-50 text-sm outline-none font-semibold">
+                                        <option value="q1_actual">1ª Quincena (Mes Actual)</option>
+                                        <option value="q2_actual">2ª Quincena (Mes Actual)</option>
+                                        <option value="q1_anterior">1ª Quincena (Mes Anterior)</option>
+                                        <option value="q2_anterior">2ª Quincena (Mes Anterior)</option>
+                                        <option value="personalizado">📅 Rango Personalizado (Calendario)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Filtrar por Obra (Opcional)</label>
+                                    <select id="filtroObraQuincena" class="w-full border border-gray-300 p-2.5 rounded-lg bg-gray-50 text-sm outline-none font-semibold">
+                                        <option value="">-- Todas las obras --</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div id="bloquePersonalizado" class="hidden grid grid-cols-2 gap-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
@@ -389,10 +398,34 @@
                                 </div>
                             </div>
 
-                            <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-sm py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center justify-center gap-2">
-                                📥 Descargar Matriz Quincenal en Excel
-                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <button onclick="verQuincenaEnPantalla()" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-sm py-3 rounded-lg shadow hover:bg-yellow-400 transition flex items-center justify-center gap-2">
+                                    👁️ Visualizar en Pantalla
+                                </button>
+                                <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-sm py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center justify-center gap-2">
+                                    📥 Descargar Excel Matricial
+                                </button>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Contenedor donde se pinta la matriz quincenal en pantalla -->
+                    <div id="contenedorMatrizQuincena" class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+                            <div>
+                                <h3 class="text-base font-extrabold text-[#004b87]">Vista Previa de Matriz Quincenal</h3>
+                                <p id="subtituloMatrizQuincena" class="text-xs text-gray-500 font-medium"></p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                                <span class="px-2 py-1 rounded bg-[#ffc0cb] text-[#990033] border border-pink-300">V: Vacaciones</span>
+                                <span class="px-2 py-1 rounded bg-[#90ee90] text-[#003300] border border-green-300">B: Baja</span>
+                                <span class="px-2 py-1 rounded bg-[#add8e6] text-[#000066] border border-blue-300">P / Permiso</span>
+                                <span class="px-2 py-1 rounded bg-red-600 text-white">Fin de semana</span>
+                                <button onclick="cerrarMatrizQuincena()" class="ml-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded">✕ Cerrar vista</button>
+                            </div>
+                        </div>
+
+                        <div id="contenidoTablasQuincena" class="space-y-8 overflow-x-auto"></div>
                     </div>
                 </section>
 
@@ -614,7 +647,7 @@
             'obras': 'Gestión de Obras',
             'usuarios': 'Gestión de Usuarios',
             'asignaciones': 'Gestión de Asignaciones',
-            'quincena': 'Exportación Quincenal',
+            'quincena': 'Exportación y Vista Quincenal',
             'dedicacion': 'Dedicación Jefes de Obra'
         };
 
@@ -653,6 +686,7 @@
             if (nombreVista === 'obras') cargarObrasAdmin();
             if (nombreVista === 'usuarios') { cargarCategoriasGuardadas(); cargarUsuariosAdmin(); }
             if (nombreVista === 'asignaciones') cargarDatosAsignaciones();
+            if (nombreVista === 'quincena') poblarSelectObrasQuincena();
             if (nombreVista === 'dedicacion') cargarJefesDedicacion();
         }
 
@@ -667,6 +701,7 @@
             document.getElementById('fechaEmision').textContent = new Date().toLocaleDateString('es-ES');
             cargarCategoriasGuardadas();
             await cargarObrasGlobalesAdmin();
+            poblarSelectObrasQuincena();
             await cargarAlertas();
             await cargarFiltrosPartes();
             await buscarPartesFiltrados(true);
@@ -762,6 +797,17 @@
                     listaObrasGlobalAdmin = data.obras;
                 }
             } catch(e) { console.error("Error cargando obras globales:", e); }
+        }
+
+        function poblarSelectObrasQuincena() {
+            const sel = document.getElementById('filtroObraQuincena');
+            if (!sel) return;
+            const valorPrevio = sel.value;
+            sel.innerHTML = '<option value="">-- Todas las obras --</option>';
+            listaObrasGlobalAdmin.forEach(o => {
+                sel.innerHTML += `<option value="${o.id_obra}">${o.nombre}</option>`;
+            });
+            sel.value = valorPrevio;
         }
 
         async function cargarAlertas() {
@@ -1283,7 +1329,13 @@
             try {
                 const res = await fetch('/api/admin/obras', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre }) });
                 const data = await res.json();
-                if(data.success) { alert('✅ ¡Obra creada con éxito!'); document.getElementById('nombreNuevaObra').value = ''; cargarObrasAdmin(); await cargarObrasGlobalesAdmin(); }
+                if(data.success) {
+                    alert('✅ ¡Obra creada con éxito!');
+                    document.getElementById('nombreNuevaObra').value = '';
+                    cargarObrasAdmin();
+                    await cargarObrasGlobalesAdmin();
+                    poblarSelectObrasQuincena();
+                }
             } catch(err) { console.error(err); }
         }
 
@@ -1318,6 +1370,7 @@
                     cerrarModalEditarObra();
                     cargarObrasAdmin();
                     await cargarObrasGlobalesAdmin();
+                    poblarSelectObrasQuincena();
                 } else {
                     alert('❌ Error al modificar la obra: ' + (data.error || ''));
                 }
@@ -1629,7 +1682,7 @@
             else bloque.classList.add('hidden');
         }
 
-        function descargarInforme() {
+        function obtenerRangoQuincenaSeleccionado() {
             const selector = document.getElementById('selectorPeriodo').value;
             const hoy = new Date();
             let anio = hoy.getFullYear();
@@ -1644,9 +1697,187 @@
             else if(selector === 'personalizado') {
                 inicio = document.getElementById('fechaInicio').value;
                 fin = document.getElementById('fechaFin').value;
-                if(!inicio || !fin) { alert('Selecciona un rango de fechas válido.'); return; }
+                if(!inicio || !fin) {
+                    alert('Selecciona un rango de fechas válido.');
+                    return null;
+                }
             }
-            window.location.href = `/api/admin/exportar?inicio=${inicio}&fin=${fin}`;
+            return { inicio, fin };
+        }
+
+        function descargarInforme() {
+            const rango = obtenerRangoQuincenaSeleccionado();
+            if (!rango) return;
+            window.location.href = `/api/admin/exportar?inicio=${rango.inicio}&fin=${rango.fin}`;
+        }
+
+        function cerrarMatrizQuincena() {
+            document.getElementById('contenedorMatrizQuincena').classList.add('hidden');
+        }
+
+        async function verQuincenaEnPantalla() {
+            const rango = obtenerRangoQuincenaSeleccionado();
+            if (!rango) return;
+
+            const idObra = document.getElementById('filtroObraQuincena')?.value || '';
+            const contenedorPanel = document.getElementById('contenedorMatrizQuincena');
+            const contenedorTablas = document.getElementById('contenidoTablasQuincena');
+            const subtitulo = document.getElementById('subtituloMatrizQuincena');
+
+            contenedorPanel.classList.remove('hidden');
+            subtitulo.textContent = `Periodo: ${rango.inicio} al ${rango.fin}`;
+            contenedorTablas.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Cargando matriz quincenal...</div>';
+
+            try {
+                const params = new URLSearchParams({ inicio: rango.inicio, fin: rango.fin });
+                if (idObra) params.append('id_obra', idObra);
+
+                const res = await fetch(`/api/admin/quincena?${params.toString()}`);
+                const data = await res.json();
+
+                if (!data.success) {
+                    contenedorTablas.innerHTML = `<div class="p-4 bg-red-50 text-red-700 rounded-lg text-xs font-bold">❌ ${data.error || 'Error al cargar los datos.'}</div>`;
+                    return;
+                }
+
+                if (!data.partes || data.partes.length === 0) {
+                    contenedorTablas.innerHTML = '<div class="p-6 text-center text-sm text-gray-500 bg-gray-50 rounded-lg">No hay partes registrados en el periodo y filtros seleccionados.</div>';
+                    return;
+                }
+
+                // Generar array de días entre inicio y fin
+                const diasArray = [];
+                let curr = new Date(`${rango.inicio}T00:00:00`);
+                const dFin = new Date(`${rango.fin}T00:00:00`);
+                while (curr <= dFin) {
+                    diasArray.push(new Date(curr));
+                    curr.setDate(curr.getDate() + 1);
+                }
+
+                const letrasDiasMap = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
+                // Agrupar por obra -> operario (replicando el Excel matricial)
+                const obrasMap = new Map();
+                data.partes.forEach(p => {
+                    if (!obrasMap.has(p.id_obra)) {
+                        obrasMap.set(p.id_obra, {
+                            nombre: p.obra_nombre,
+                            operarios: new Map()
+                        });
+                    }
+                    const obraObj = obrasMap.get(p.id_obra);
+                    if (!obraObj.operarios.has(p.id_usuario)) {
+                        obraObj.operarios.set(p.id_usuario, {
+                            codigo: p.codigo_operario || '',
+                            nombre: p.operario_nombre,
+                            categoria: p.categoria || '',
+                            obraNombre: p.obra_nombre,
+                            dias: {}
+                        });
+                    }
+                    const opObj = obraObj.operarios.get(p.id_usuario);
+                    opObj.dias[p.fecha] = {
+                        horas: parseFloat(p.horas || 0),
+                        tipo: p.tipo || 'trabajo'
+                    };
+                });
+
+                let htmlFinal = '';
+
+                obrasMap.forEach(obra => {
+                    let totalHorasObra = 0;
+
+                    htmlFinal += `
+                        <div class="border border-gray-300 rounded-xl overflow-hidden shadow-xs">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-[#f2f2f2] text-gray-800 font-bold">
+                                            <th class="border border-gray-300 px-2 py-2 text-center whitespace-nowrap">Código</th>
+                                            <th class="border border-gray-300 px-3 py-2 text-left whitespace-nowrap">Operario</th>
+                                            <th class="border border-gray-300 px-2 py-2 text-left whitespace-nowrap">Categoría</th>
+                                            <th class="border border-gray-300 px-3 py-2 text-left whitespace-nowrap">Obra</th>
+                                            ${diasArray.map(d => `<th class="border border-gray-300 px-2 py-1.5 text-center min-w-[32px]">${letrasDiasMap[d.getDay()]}</th>`).join('')}
+                                            <th class="border border-gray-300 px-3 py-2 text-center whitespace-nowrap">Total Horas</th>
+                                        </tr>
+                                        <tr class="bg-[#d9edf7] text-[#004b87] font-extrabold">
+                                            <th colspan="4" class="border border-gray-300 px-3 py-2 text-left text-xs">🏗️ ${obra.nombre}</th>
+                                            ${diasArray.map(d => `<th class="border border-gray-300 px-2 py-1.5 text-center">${d.getDate()}</th>`).join('')}
+                                            <th class="border border-gray-300 px-2 py-1.5"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white">
+                    `;
+
+                    obra.operarios.forEach(op => {
+                        let sumaOp = 0;
+                        let celdasDiasHtml = '';
+
+                        diasArray.forEach(d => {
+                            const fStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                            const celdaData = op.dias[fStr];
+                            const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
+
+                            let contenido = '';
+                            let estiloCelda = esFinDeSemana ? 'bg-red-600 text-white font-bold' : 'text-gray-800';
+
+                            if (celdaData) {
+                                if (celdaData.tipo === 'vacaciones') {
+                                    contenido = 'V';
+                                    estiloCelda = 'bg-[#ffc0cb] text-[#990033] font-bold';
+                                } else if (celdaData.tipo === 'baja') {
+                                    contenido = 'B';
+                                    estiloCelda = 'bg-[#90ee90] text-[#003300] font-bold';
+                                } else if (celdaData.tipo === 'paternidad') {
+                                    contenido = 'P';
+                                    estiloCelda = 'bg-[#add8e6] text-[#000066] font-bold';
+                                } else if (celdaData.tipo === 'permiso') {
+                                    contenido = celdaData.horas.toFixed(1);
+                                    estiloCelda = 'bg-[#add8e6] text-[#000066] font-bold';
+                                    sumaOp += celdaData.horas;
+                                } else {
+                                    contenido = celdaData.horas.toFixed(1);
+                                    sumaOp += celdaData.horas;
+                                }
+                            }
+
+                            celdasDiasHtml += `<td class="border border-gray-300 px-1.5 py-2 text-center ${estiloCelda}">${contenido}</td>`;
+                        });
+
+                        totalHorasObra += sumaOp;
+
+                        htmlFinal += `
+                            <tr class="hover:bg-gray-50">
+                                <td class="border border-gray-300 px-2 py-2 text-center font-semibold text-gray-600 whitespace-nowrap">${op.codigo}</td>
+                                <td class="border border-gray-300 px-3 py-2 font-bold text-gray-900 whitespace-nowrap">${op.nombre}</td>
+                                <td class="border border-gray-300 px-2 py-2 text-gray-600 whitespace-nowrap">${op.categoria}</td>
+                                <td class="border border-gray-300 px-3 py-2 text-gray-600 whitespace-nowrap">${op.obraNombre}</td>
+                                ${celdasDiasHtml}
+                                <td class="border border-gray-300 px-3 py-2 text-right font-extrabold text-[#004b87] whitespace-nowrap">${(Math.round(sumaOp * 10) / 10).toFixed(1)}</td>
+                            </tr>
+                        `;
+                    });
+
+                    htmlFinal += `
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="bg-[#d9edf7] text-[#004b87] font-extrabold">
+                                            <td colspan="4" class="border border-gray-300 px-3 py-2 text-left">Total ${obra.nombre}</td>
+                                            ${diasArray.map(() => `<td class="border border-gray-300"></td>`).join('')}
+                                            <td class="border border-gray-300 px-3 py-2 text-right">${(Math.round(totalHorasObra * 10) / 10).toFixed(1)}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                contenedorTablas.innerHTML = htmlFinal;
+            } catch (error) {
+                console.error('Error al visualizar quincena en pantalla:', error);
+                contenedorTablas.innerHTML = '<div class="p-4 bg-red-50 text-red-700 rounded-lg text-xs font-bold">❌ Error de conexión al cargar la matriz quincenal.</div>';
+            }
         }
 
         async function cargarJefesDedicacion() {
