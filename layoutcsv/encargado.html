@@ -150,6 +150,74 @@
 
                 </div>
 
+                <!-- ================= VISOR DE QUINCENA EN PANTALLA ================= -->
+                <section id="visorQuincenaEncargado" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-5">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#004b87] flex items-center gap-2">
+                                <span>📅</span> Visualización de Quincena (Cuadrilla y Obras)
+                            </h2>
+                            <p class="text-xs text-gray-600">Consulta en pantalla las horas imputadas día a día para revisar cuadres sin descargar archivos.</p>
+                        </div>
+                        <div id="resumenHorasQuincenaBadge" class="text-xs font-extrabold bg-yellow-100 text-[#004b87] px-3.5 py-2 rounded-xl border border-yellow-300">
+                            Total periodo: 0h
+                        </div>
+                    </div>
+
+                    <!-- Controles de Periodo -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Periodo</label>
+                            <select id="visorPeriodoSelect" onchange="toggleRangoPersonalizadoVisor()" class="w-full border border-gray-300 p-2.5 rounded-xl bg-white text-sm font-semibold outline-none">
+                                <option value="q1_actual">1ª Quincena (Mes Actual)</option>
+                                <option value="q2_actual">2ª Quincena (Mes Actual)</option>
+                                <option value="q1_anterior">1ª Quincena (Mes Anterior)</option>
+                                <option value="q2_anterior">2ª Quincena (Mes Anterior)</option>
+                                <option value="personalizado">📅 Rango Personalizado</option>
+                            </select>
+                        </div>
+
+                        <div id="visorRangoFechas" class="hidden md:col-span-2 grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Desde</label>
+                                <input type="date" id="visorFechaInicio" class="w-full border border-gray-300 p-2 rounded-xl bg-white text-xs outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">Hasta</label>
+                                <input type="date" id="visorFechaFin" class="w-full border border-gray-300 p-2 rounded-xl bg-white text-xs outline-none" />
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <span id="visorRangoTexto" class="text-xs font-semibold text-gray-500"></span>
+                            <button type="button" onclick="cargarVisorQuincena()" class="bg-[#004b87] text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow hover:bg-blue-900 transition flex items-center gap-2">
+                                <span>👁️</span> Ver Quincena en Pantalla
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Matriz Día a Día -->
+                    <div class="overflow-x-auto border border-gray-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="visorMatrizHead" class="bg-[#004b87] text-white"></thead>
+                            <tbody id="visorMatrizBody" class="divide-y divide-gray-100 bg-white">
+                                <tr>
+                                    <td class="p-6 text-center text-gray-400">Pulsa "Ver Quincena en Pantalla" para cargar la matriz del periodo.</td>
+                                </tr>
+                            </tbody>
+                            <tfoot id="visorMatrizFoot" class="bg-yellow-50 font-extrabold text-[#004b87] border-t-2 border-[#004b87]"></tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Desglose rápido por Obra -->
+                    <div class="pt-2">
+                        <h3 class="text-xs font-bold text-[#004b87] uppercase mb-2">🏗️ Resumen de Horas por Obra en el Periodo</h3>
+                        <div id="visorResumenObras" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                            <div class="text-gray-400">Sin datos cargados.</div>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -200,12 +268,17 @@
             const idEncargado = localStorage.getItem('usuario_id');
             if (nombreUser) document.getElementById('nombreUsuarioHeader').textContent = nombreUser;
             
-            const fechaHoy = new Date().toISOString().split('T')[0];
+            const hoy = new Date();
+            const fechaHoy = hoy.toISOString().split('T')[0];
             document.getElementById('inputFecha').value = fechaHoy;
             document.getElementById('inputFechaPropio').value = fechaHoy;
 
+            // Seleccionar por defecto la quincena actual en el visor
+            document.getElementById('visorPeriodoSelect').value = hoy.getDate() <= 15 ? 'q1_actual' : 'q2_actual';
+
             await cargarPlantillaYObra(idEncargado);
             await cargarPartesCuadrilla(idEncargado);
+            await cargarVisorQuincena();
         });
 
         async function cargarPlantillaYObra(idEncargado) {
@@ -248,7 +321,6 @@
 
         // ================= BUSCADORES DE OBRA =================
 
-        // 1. Buscador Obra: Parte Masivo
         function filtrarObrasRegistro(query) {
             const contenedor = document.getElementById('listaObrasRegistroResultados');
             contenedor.innerHTML = '';
@@ -270,7 +342,6 @@
             document.getElementById('listaObrasRegistroResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-green-700 bg-green-50">✅ Obra seleccionada: ${nombreObra}</div>`;
         }
 
-        // 2. Buscador Obra: Mi Parte
         function filtrarObrasPropio(query) {
             const contenedor = document.getElementById('listaObrasPropioResultados');
             contenedor.innerHTML = '';
@@ -292,7 +363,6 @@
             document.getElementById('listaObrasPropioResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-green-700 bg-green-50">✅ Obra seleccionada: ${nombreObra}</div>`;
         }
 
-        // 3. Buscador Obra: Modal de Edición
         function filtrarObrasModal(query) {
             const contenedor = document.getElementById('listaObrasResultados');
             contenedor.innerHTML = '';
@@ -357,7 +427,8 @@
                     document.getElementById('buscadorObraPropioInput').value = '';
                     document.getElementById('selectObraPropio').value = '';
                     filtrarObrasPropio('');
-                    await cargarPartesCuadrilla(idEncargado); 
+                    await cargarPartesCuadrilla(idEncargado);
+                    await cargarVisorQuincena();
                 } else {
                     feedback.textContent = '⚠️ Error al guardar tu parte.';
                     feedback.className = 'p-2 text-xs font-semibold rounded text-center bg-amber-50 text-amber-700 block mb-2';
@@ -425,11 +496,13 @@
                     document.getElementById('selectObraRegistro').value = '';
                     filtrarObrasRegistro('');
                     seleccionarTodosOperarios(false);
-                    await cargarPartesCuadrilla(idEncargado); 
+                    await cargarPartesCuadrilla(idEncargado);
+                    await cargarVisorQuincena();
                 } else {
                     feedback.textContent = '⚠️ Algunos partes no pudieron guardarse correctamente.';
                     feedback.className = 'p-2 text-xs font-semibold rounded text-center bg-amber-50 text-amber-700 block mb-2';
                     await cargarPartesCuadrilla(idEncargado);
+                    await cargarVisorQuincena();
                 }
             } catch (error) {
                 feedback.textContent = '❌ Error de conexión con el servidor.';
@@ -559,6 +632,7 @@
                     cerrarModalEdicion();
                     const idEncargado = localStorage.getItem('usuario_id');
                     await cargarPartesCuadrilla(idEncargado);
+                    await cargarVisorQuincena();
                 } else {
                     alert('❌ Error al modificar el parte: ' + (resultado.error || ''));
                 }
@@ -586,12 +660,226 @@
                     alert('✅ ¡Parte eliminado correctamente!');
                     const idEncargado = localStorage.getItem('usuario_id');
                     await cargarPartesCuadrilla(idEncargado);
+                    await cargarVisorQuincena();
                 } else {
                     alert('❌ Error al eliminar el parte: ' + (resultado.error || 'No se pudo completar'));
                 }
             } catch (error) {
                 console.error('Error de conexión al eliminar:', error);
                 alert('❌ No se pudo conectar con el servidor.');
+            }
+        }
+
+        // ================= VISOR DE QUINCENA EN PANTALLA =================
+
+        function toggleRangoPersonalizadoVisor() {
+            const val = document.getElementById('visorPeriodoSelect').value;
+            const bloque = document.getElementById('visorRangoFechas');
+            if (val === 'personalizado') {
+                bloque.classList.remove('hidden');
+                bloque.classList.add('grid');
+            } else {
+                bloque.classList.add('hidden');
+                bloque.classList.remove('grid');
+            }
+        }
+
+        function obtenerFechasVisor() {
+            const selector = document.getElementById('visorPeriodoSelect').value;
+            const hoy = new Date();
+            let anio = hoy.getFullYear();
+            let mes = hoy.getMonth();
+            let inicio = '', fin = '';
+            const fmt = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+            if (selector === 'q1_actual') {
+                inicio = fmt(anio, mes, 1);
+                fin = fmt(anio, mes, 15);
+            } else if (selector === 'q2_actual') {
+                inicio = fmt(anio, mes, 16);
+                fin = fmt(anio, mes, new Date(anio, mes + 1, 0).getDate());
+            } else if (selector === 'q1_anterior') {
+                let ma = mes - 1, aa = anio;
+                if (ma < 0) { ma = 11; aa--; }
+                inicio = fmt(aa, ma, 1);
+                fin = fmt(aa, ma, 15);
+            } else if (selector === 'q2_anterior') {
+                let ma = mes - 1, aa = anio;
+                if (ma < 0) { ma = 11; aa--; }
+                inicio = fmt(aa, ma, 16);
+                fin = fmt(aa, ma, new Date(aa, ma + 1, 0).getDate());
+            } else if (selector === 'personalizado') {
+                inicio = document.getElementById('visorFechaInicio').value;
+                fin = document.getElementById('visorFechaFin').value;
+                if (!inicio || !fin || inicio > fin) {
+                    alert('⚠️ Selecciona un rango de fechas válido (Desde <= Hasta).');
+                    return null;
+                }
+            }
+            return { inicio, fin };
+        }
+
+        function generarListaDias(inicioStr, finStr) {
+            const dias = [];
+            const [y1, m1, d1] = inicioStr.split('-').map(Number);
+            const [y2, m2, d2] = finStr.split('-').map(Number);
+            const actual = new Date(Date.UTC(y1, m1 - 1, d1));
+            const limite = new Date(Date.UTC(y2, m2 - 1, d2));
+
+            while (actual <= limite) {
+                const iso = actual.toISOString().split('T')[0];
+                const diaSemana = actual.getUTCDay();
+                const esFinDeSemana = diaSemana === 0 || diaSemana === 6;
+                dias.push({
+                    iso,
+                    numero: actual.getUTCDate(),
+                    esFinDeSemana
+                });
+                actual.setUTCDate(actual.getUTCDate() + 1);
+            }
+            return dias;
+        }
+
+        async function cargarVisorQuincena() {
+            const rango = obtenerFechasVisor();
+            if (!rango) return;
+
+            const idEncargado = localStorage.getItem('usuario_id');
+            const { inicio, fin } = rango;
+            document.getElementById('visorRangoTexto').textContent = `Rango consultado: ${inicio} al ${fin}`;
+
+            const thead = document.getElementById('visorMatrizHead');
+            const tbody = document.getElementById('visorMatrizBody');
+            const tfoot = document.getElementById('visorMatrizFoot');
+            const resumenObrasDiv = document.getElementById('visorResumenObras');
+            const badge = document.getElementById('resumenHorasQuincenaBadge');
+
+            tbody.innerHTML = `<tr><td class="p-6 text-center text-gray-500">Cargando datos de la quincena...</td></tr>`;
+            thead.innerHTML = '';
+            tfoot.innerHTML = '';
+
+            try {
+                const res = await fetch(`/api/encargado/quincena?id_encargado=${encodeURIComponent(idEncargado)}&inicio=${inicio}&fin=${fin}`);
+                const data = await res.json();
+
+                if (!data.success) {
+                    tbody.innerHTML = `<tr><td class="p-6 text-center text-red-600">Error al cargar la quincena.</td></tr>`;
+                    return;
+                }
+
+                const dias = generarListaDias(inicio, fin);
+                const partes = data.partes || [];
+
+                const mapaOperarios = new Map();
+                const mapaObras = new Map();
+                const totalesPorDia = {};
+                dias.forEach(d => { totalesPorDia[d.iso] = 0; });
+
+                let totalGeneral = 0;
+
+                partes.forEach(p => {
+                    const fechaIso = (p.fecha || '').split('T')[0];
+                    const horas = parseFloat(p.horas || 0);
+                    const esPaternidad = p.tipo === 'paternidad';
+                    const opKey = p.id_usuario;
+
+                    if (!mapaOperarios.has(opKey)) {
+                        mapaOperarios.set(opKey, {
+                            nombre: p.operario_nombre,
+                            codigo: p.codigo_operario || '',
+                            obras: new Set(),
+                            porDia: {},
+                            totalHoras: 0
+                        });
+                    }
+
+                    const op = mapaOperarios.get(opKey);
+                    if (p.obra_nombre) op.obras.add(p.obra_nombre);
+
+                    if (!op.porDia[fechaIso]) op.porDia[fechaIso] = { horas: 0, paternidad: false, detalle: [] };
+                    if (esPaternidad) {
+                        op.porDia[fechaIso].paternidad = true;
+                    } else {
+                        op.porDia[fechaIso].horas += horas;
+                        op.totalHoras += horas;
+                        totalGeneral += horas;
+                        if (totalesPorDia[fechaIso] !== undefined) totalesPorDia[fechaIso] += horas;
+                    }
+                    op.porDia[fechaIso].detalle.push(`${p.obra_nombre || 'Obra'}: ${esPaternidad ? 'P' : horas + 'h'}${p.tareas ? ' - ' + p.tareas : ''}`);
+
+                    if (p.obra_nombre && !esPaternidad) {
+                        mapaObras.set(p.obra_nombre, (mapaObras.get(p.obra_nombre) || 0) + horas);
+                    }
+                });
+
+                badge.textContent = `Total periodo: ${totalGeneral.toLocaleString('es-ES', { maximumFractionDigits: 1 })}h`;
+
+                let headHtml = `<tr>
+                    <th class="p-2.5 sticky left-0 bg-[#004b87] z-10 min-w-[180px]">Trabajador / Obras</th>`;
+                dias.forEach(d => {
+                    const claseFinde = d.esFinDeSemana ? 'bg-red-700 text-red-100' : '';
+                    headHtml += `<th class="p-2 text-center min-w-[42px] border-l border-blue-900/40 ${claseFinde}">${d.numero}</th>`;
+                });
+                headHtml += `<th class="p-2.5 text-center bg-blue-950 min-w-[68px]">Total</th></tr>`;
+                thead.innerHTML = headHtml;
+
+                if (mapaOperarios.size === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${dias.length + 2}" class="p-6 text-center text-gray-500">No hay partes registrados en este rango de fechas.</td></tr>`;
+                } else {
+                    tbody.innerHTML = '';
+                    mapaOperarios.forEach(op => {
+                        const obrasTexto = Array.from(op.obras).join(', ');
+                        let filaHtml = `<tr class="hover:bg-yellow-50/40">
+                            <td class="p-2.5 sticky left-0 bg-white border-r z-10">
+                                <div class="font-bold text-gray-900">${op.nombre} ${op.codigo ? `<span class="text-[10px] text-gray-400">(${op.codigo})</span>` : ''}</div>
+                                <div class="text-[10px] text-[#004b87] truncate max-w-[220px]" title="${obrasTexto}">${obrasTexto || 'Sin obra'}</div>
+                            </td>`;
+
+                        dias.forEach(d => {
+                            const celda = op.porDia[d.iso];
+                            const bgFinde = d.esFinDeSemana ? 'bg-red-50/70 text-red-700' : '';
+                            if (!celda) {
+                                filaHtml += `<td class="p-2 text-center border-l text-gray-300 ${bgFinde}">-</td>`;
+                            } else if (celda.paternidad) {
+                                filaHtml += `<td class="p-2 text-center border-l font-extrabold bg-purple-100 text-purple-800" title="${celda.detalle.join(' | ')}">P</td>`;
+                            } else {
+                                const val = celda.horas.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+                                filaHtml += `<td class="p-2 text-center border-l font-bold text-[#004b87] bg-blue-50/50" title="${celda.detalle.join(' | ')}">${val}</td>`;
+                            }
+                        });
+
+                        filaHtml += `<td class="p-2.5 text-center border-l font-black text-[#004b87] bg-gray-50">${op.totalHoras.toLocaleString('es-ES', { maximumFractionDigits: 1 })}h</td></tr>`;
+                        tbody.innerHTML += filaHtml;
+                    });
+                }
+
+                let footHtml = `<tr>
+                    <td class="p-2.5 sticky left-0 bg-yellow-50 border-r z-10">Total día</td>`;
+                dias.forEach(d => {
+                    const sumDia = totalesPorDia[d.iso] || 0;
+                    footHtml += `<td class="p-2 text-center border-l ${d.esFinDeSemana ? 'text-red-700' : ''}">${sumDia > 0 ? sumDia.toLocaleString('es-ES', { maximumFractionDigits: 1 }) : ''}</td>`;
+                });
+                footHtml += `<td class="p-2.5 text-center border-l bg-yellow-200">${totalGeneral.toLocaleString('es-ES', { maximumFractionDigits: 1 })}h</td></tr>`;
+                tfoot.innerHTML = footHtml;
+
+                resumenObrasDiv.innerHTML = '';
+                if (mapaObras.size === 0) {
+                    resumenObrasDiv.innerHTML = '<div class="text-gray-400">Sin horas imputadas por obra en este periodo.</div>';
+                } else {
+                    Array.from(mapaObras.entries())
+                        .sort((a, b) => b[1] - a[1])
+                        .forEach(([obra, horas]) => {
+                            resumenObrasDiv.innerHTML += `
+                                <div class="flex justify-between items-center p-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <span class="font-semibold text-gray-800 truncate pr-2">🏗️ ${obra}</span>
+                                    <span class="font-extrabold text-[#004b87] shrink-0">${horas.toLocaleString('es-ES', { maximumFractionDigits: 1 })}h</span>
+                                </div>
+                            `;
+                        });
+                }
+            } catch (err) {
+                console.error('Error cargando visor de quincena:', err);
+                tbody.innerHTML = `<tr><td class="p-6 text-center text-red-600">Error de conexión al consultar la quincena.</td></tr>`;
             }
         }
 
