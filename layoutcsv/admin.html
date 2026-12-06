@@ -17,45 +17,67 @@
         }
 
         @media print {
-            html, body {
+            html,
+            body {
+                display: block !important;
+                width: 100% !important;
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: visible !important;
-                background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                background: #ffffff !important;
             }
 
-            body * {
-                visibility: hidden;
+            /* Ocultar interfaz, menús, modales y otras vistas sin dejar huecos */
+            header,
+            #sidebar,
+            #sidebar-backdrop,
+            .no-print,
+            .vista-panel:not(#seccion-partes),
+            #modalEditarParte,
+            #modalEditarUsuario,
+            #modalEditarObra,
+            #modalPassword,
+            #modalCategorias,
+            #modalAccionRapida,
+            #cabecera-global-screen,
+            #pie-global-screen,
+            #total-pagina-screen,
+            #controlesPaginacion {
+                display: none !important;
             }
 
-            #vista-plantilla-pdf,
-            #vista-plantilla-pdf * {
-                visibility: visible;
-            }
-
-            div.flex,
+            /* Dejar limpios únicamente los contenedores que envuelven al parte */
+            body > div,
+            body > div > div,
             main,
-            div.flex-1,
-            section {
+            #seccion-partes,
+            #seccion-partes > div {
                 display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: visible !important;
                 position: static !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
             }
 
             #vista-plantilla-pdf {
-                position: static !important;
+                display: block !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                border: none !important;
-                border-radius: 0 !important;
-                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+                position: static !important;
                 margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
                 box-shadow: none !important;
                 background: #ffffff !important;
             }
@@ -66,20 +88,12 @@
                 padding: 0 !important;
             }
 
-            .no-print,
-            #cabecera-global-screen,
-            #pie-global-screen,
-            #total-pagina-screen,
-            #controlesPaginacion {
-                display: none !important;
-            }
-
-            /* Impresión individual: ocultar los partes no seleccionados */
+            /* Impresión individual: mostrar solo el parte pulsado */
             #vista-plantilla-pdf.modo-impresion-individual .parte-folio-item:not(.parte-seleccionado-imprimir) {
                 display: none !important;
             }
 
-            /* Cada parte = 1 folio exacto sin cortes internos */
+            /* Cada parte = 1 folio sin partirse por la mitad */
             .parte-folio-item {
                 display: block !important;
                 width: 100% !important;
@@ -95,7 +109,7 @@
                 page-break-after: always !important;
             }
 
-            /* Nunca forzar salto de página tras el último parte visible */
+            /* Evitar hoja final en blanco */
             .parte-folio-item:last-of-type,
             #vista-plantilla-pdf.modo-impresion-individual .parte-folio-item.parte-seleccionado-imprimir {
                 break-after: auto !important;
@@ -393,7 +407,6 @@
                                         <label class="block text-xs font-bold text-gray-600">Seleccionar Trabajadores (Bulk)</label>
                                         <button type="button" onclick="seleccionarTodosTrabajadoresAsignacion(true)" class="text-[10px] font-bold text-blue-600 hover:underline">Seleccionar todos</button>
                                     </div>
-                                    <!-- Contenedor para checkboxes dinámicos -->
                                     <div id="contenedorCheckboxesTrabajadores" class="border border-gray-300 p-2 rounded-lg max-h-40 overflow-y-auto bg-white space-y-1 text-sm">
                                         <span class="text-gray-400 text-xs">Cargando trabajadores...</span>
                                     </div>
@@ -493,7 +506,6 @@
                         </div>
                     </div>
 
-                    <!-- Contenedor donde se pinta la matriz quincenal en pantalla -->
                     <div id="contenedorMatrizQuincena" class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
                             <div>
@@ -523,7 +535,6 @@
                             </div>
                         </div>
 
-                        <!-- Tarjetas individuales por cada Jefe de Obra -->
                         <div id="contenedorTarjetasJefes" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="p-4 bg-gray-50 rounded-xl text-sm text-gray-500">Cargando Jefes de Obra...</div>
                         </div>
@@ -568,7 +579,6 @@
         </div>
     </div>
 
-    <!-- Modal para Editar Usuario -->
     <div id="modalEditarUsuario" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
@@ -606,7 +616,6 @@
                     <div>
                         <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Categoría Profesional</label>
                         <select id="editUserCategoria" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-semibold">
-                            <!-- Se rellena dinámicamente -->
                         </select>
                     </div>
                 </div>
@@ -618,7 +627,6 @@
         </div>
     </div>
 
-    <!-- Modal para Editar Obra -->
     <div id="modalEditarObra" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
@@ -639,7 +647,6 @@
         </div>
     </div>
 
-    <!-- Modal para Restablecer Contraseña -->
     <div id="modalPassword" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
@@ -664,7 +671,6 @@
         </div>
     </div>
 
-    <!-- Modal para Gestionar Categorías Profesionales -->
     <div id="modalCategorias" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
@@ -722,7 +728,6 @@
         </div>
     </div>
 
-
     <!-- ================= SCRIPT DE CONTROL Y NAVEGACIÓN ================= -->
     <script>
         const nombresSecciones = {
@@ -740,7 +745,6 @@
         let categoriasGlobales = ['Encargado', 'OF 1ª', 'OF 1ª Camionero', 'OF 1ª Encof', 'OF 1ª Pintor', 'OF 2ª', 'Peón'];
         let alertasGlobalAdmin = [];
 
-        // Variables de Paginación para Partes
         let paginaActualOffset = 0;
         const limitePorPagina = 50;
         const maxRegistrosDefault = 200;
