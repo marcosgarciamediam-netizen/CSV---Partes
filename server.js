@@ -1037,6 +1037,59 @@ app.get('/api/admin/jefe-total-horas/:id_usuario', async (req, res) => {
 });
 
 // ==========================================
+// RUTA: Visualización de quincena para encargado (JSON)
+// ==========================================
+app.get('/api/encargado/quincena', async (req, res) => {
+  try {
+    const { id_encargado, inicio, fin } = req.query;
+    if (!id_encargado || !inicio || !fin) {
+      return res.status(400).json({ success: false, error: 'Faltan parámetros id_encargado, inicio o fin' });
+    }
+
+    const plantillaRes = await pool.query(
+      `SELECT id_operario FROM asignacion_plantilla WHERE id_encargado = $1`,
+      [id_encargado]
+    );
+
+    const idsUsuarios = Array.from(new Set([
+      Number(id_encargado),
+      ...plantillaRes.rows.map(r => Number(r.id_operario))
+    ]));
+
+    const partesRes = await pool.query(
+      `SELECT
+          pt.id_parte,
+          pt.id_usuario,
+          pt.id_obra,
+          TO_CHAR(pt.fecha, 'YYYY-MM-DD') AS fecha,
+          pt.horas,
+          pt.tareas,
+          pt.tipo,
+          u.nombre AS operario_nombre,
+          u.codigo_operario,
+          o.nombre AS obra_nombre
+       FROM partes_trabajo pt
+       JOIN usuarios u ON pt.id_usuario = u.id_usuario
+       JOIN obras o ON pt.id_obra = o.id_obra
+       WHERE pt.id_usuario = ANY($1::int[])
+         AND pt.fecha BETWEEN $2::date AND $3::date
+       ORDER BY u.nombre ASC, pt.fecha ASC, pt.id_parte ASC`,
+      [idsUsuarios, inicio, fin]
+    );
+
+    res.json({
+      success: true,
+      inicio,
+      fin,
+      partes: partesRes.rows
+    });
+  } catch (error) {
+    console.error('Error al consultar la quincena del encargado:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+// ==========================================
 // ENCENDIDO DEL SERVIDOR
 // ==========================================
 app.listen(PORT, () => {
