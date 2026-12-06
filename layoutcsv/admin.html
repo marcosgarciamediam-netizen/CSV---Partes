@@ -8,83 +8,114 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 15mm;
+            margin: 12mm;
+        }
+
+        .cabecera-folio-print,
+        .pie-folio-print {
+            display: none;
         }
 
         @media print {
             html, body {
                 height: auto !important;
+                min-height: 0 !important;
                 overflow: visible !important;
-                background: white !important;
+                background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
             }
+
             body * {
                 visibility: hidden;
             }
-            #vista-plantilla-pdf, #vista-plantilla-pdf * {
+
+            #vista-plantilla-pdf,
+            #vista-plantilla-pdf * {
                 visibility: visible;
             }
-            div.flex, main, div.flex-1 {
+
+            div.flex,
+            main,
+            div.flex-1,
+            section {
                 display: block !important;
                 height: auto !important;
+                min-height: 0 !important;
                 overflow: visible !important;
                 position: static !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
+
             #vista-plantilla-pdf {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
+                position: static !important;
                 width: 100% !important;
-                max-width: none !important;
+                max-width: 100% !important;
                 border: none !important;
+                border-radius: 0 !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 box-shadow: none !important;
-                background: white !important;
+                background: #ffffff !important;
             }
-            .no-print {
+
+            #contenedorPlantillaPartes {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .no-print,
+            #cabecera-global-screen,
+            #pie-global-screen,
+            #total-pagina-screen,
+            #controlesPaginacion {
                 display: none !important;
             }
 
-            /* Cuando se imprime un solo parte concreto, ocultamos los demás */
+            /* Impresión individual: ocultar los partes no seleccionados */
             #vista-plantilla-pdf.modo-impresion-individual .parte-folio-item:not(.parte-seleccionado-imprimir) {
                 display: none !important;
             }
 
-            /* Cada parte ocupa un folio A4 completo sin cortes internos */
+            /* Cada parte = 1 folio exacto sin cortes internos */
             .parte-folio-item {
+                display: block !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                padding: 16px 20px !important;
+                margin: 0 !important;
+                background: #ffffff !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
                 break-after: page !important;
                 page-break-after: always !important;
-                border: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                min-height: 255mm;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
             }
 
-            /* Evitar hoja en blanco extra al final */
+            /* Nunca forzar salto de página tras el último parte visible */
             .parte-folio-item:last-of-type,
             #vista-plantilla-pdf.modo-impresion-individual .parte-folio-item.parte-seleccionado-imprimir {
                 break-after: auto !important;
                 page-break-after: auto !important;
             }
 
-            /* Mostrar cabecera y pie oficiales dentro de cada folio */
-            .cabecera-folio-print,
-            .pie-folio-print {
+            .cabecera-folio-print {
                 display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                border-bottom: 2px solid #1e293b !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 14px !important;
             }
 
-            /* Ocultar la cabecera y pie globales del contenedor para que cada folio tenga los suyos */
-            #cabecera-global-screen,
-            #pie-global-screen,
-            #total-pagina-screen {
-                display: none !important;
+            .pie-folio-print {
+                display: block !important;
+                margin-top: 18px !important;
+                padding-top: 10px !important;
+                border-top: 1px solid #e2e8f0 !important;
             }
         }
     </style>
@@ -189,7 +220,7 @@
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 no-print">
                             <div>
                                 <h2 class="text-lg font-bold text-[#004b87]">Generación de Informes en PDF</h2>
-                                <p class="text-xs text-gray-600">Filtra por operario, obra o rango de fechas. Puedes imprimir un parte individual o todo el listado filtrado (1 parte por folio).</p>
+                                <p class="text-xs text-gray-600">Filtra por operario, obra o rango de fechas. Imprime un parte individual o todos los del listado (1 parte por folio).</p>
                             </div>
                             <button onclick="imprimirTodosLosPartes()" class="bg-[#004b87] text-white font-bold text-xs px-5 py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center gap-2">
                                 <span>📄</span> Imprimir Todos (Listado)
@@ -707,7 +738,7 @@
         let todosLosUsuariosGlobal = [];
         let listaObrasGlobalAdmin = [];
         let categoriasGlobales = ['Encargado', 'OF 1ª', 'OF 1ª Camionero', 'OF 1ª Encof', 'OF 1ª Pintor', 'OF 2ª', 'Peón'];
-        let alertasGlobalAdmin = []; // Variable para almacenar las alertas y poder descartar todas
+        let alertasGlobalAdmin = [];
 
         // Variables de Paginación para Partes
         let paginaActualOffset = 0;
@@ -760,7 +791,6 @@
             await buscarPartesFiltrados(true);
         });
 
-        // Restaurar modo de impresión tras cerrar el diálogo del navegador
         window.addEventListener('afterprint', () => {
             const plantilla = document.getElementById('vista-plantilla-pdf');
             if (plantilla) {
@@ -1307,7 +1337,7 @@
                     let totalHorasGlobal = 0;
                     const fechaEmisionHoy = new Date().toLocaleDateString('es-ES');
 
-                    data.partes.forEach((p, idx) => {
+                    data.partes.forEach(p => {
                         totalHorasGlobal += parseFloat(p.horas || 0);
                         const fechaParte = new Date(p.fecha).toLocaleDateString('es-ES');
                         const categoriaOperario = p.categoria || 'Operario General';
@@ -1320,28 +1350,31 @@
                         else if(p.tipo === 'permiso') etiquetaTipo = " <span class='bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold'>PERMISO</span>";
                         else if(p.tipo === 'paternidad') etiquetaTipo = " <span class='bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold'>PATERNIDAD (P)</span>";
 
+                        const valorHorasTexto = p.tipo === 'paternidad' ? 'P' : `${p.horas}h`;
+
                         const bloque = document.createElement('div');
                         bloque.id = `parte-folio-${p.id_parte}`;
                         bloque.className = 'parte-folio-item border-b border-gray-200 pb-6 space-y-3';
                         bloque.innerHTML = `
                             <!-- Cabecera oficial visible solo al imprimir (1 por folio) -->
-                            <div class="cabecera-folio-print hidden justify-between items-start border-b-2 border-gray-800 pb-4 mb-6">
+                            <div class="cabecera-folio-print">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 bg-[#ffcc00] rounded-xl flex items-center justify-center font-black text-[#004b87] text-xl border-2 border-[#004b87]">
+                                    <div class="w-11 h-11 bg-[#ffcc00] rounded-lg flex items-center justify-center font-black text-[#004b87] text-lg border-2 border-[#004b87]">
                                         CSV
                                     </div>
                                     <div>
-                                        <h1 class="text-lg font-extrabold text-gray-900">Parte Diario de Trabajo</h1>
-                                        <p class="text-xs text-gray-600 font-medium">Fecha del parte: ${fechaParte} · Ref. #${p.id_parte}</p>
+                                        <div class="text-base font-extrabold text-gray-900">Parte Diario de Trabajo</div>
+                                        <div class="text-xs text-gray-600 font-medium">Fecha del parte: <strong>${fechaParte}</strong> · Ref. #${p.id_parte}</div>
                                     </div>
                                 </div>
-                                <div class="text-right text-xs text-gray-500">
-                                    <span class="font-bold text-gray-700">Emisión:</span> ${fechaEmisionHoy}
+                                <div class="text-right text-xs text-gray-600">
+                                    <div><strong class="text-gray-800">Emisión:</strong> ${fechaEmisionHoy}</div>
+                                    <div class="text-[11px] text-gray-500">CSV Construcción S.L.</div>
                                 </div>
                             </div>
 
                             <!-- Cuerpo del parte (pantalla e impresión) -->
-                            <div class="space-y-3 flex-1">
+                            <div class="space-y-3">
                                 <div class="text-sm font-bold text-gray-900 flex justify-between items-center relative gap-2">
                                     <span>${p.operario_nombre}</span>
                                     <div class="flex items-center gap-2 flex-wrap justify-end">
@@ -1357,25 +1390,25 @@
                                     <span>${p.operario_nombre} | ${categoriaOperario}</span>
                                 </div>
                                 <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs space-y-2">
-                                    <div class="flex justify-between font-bold text-gray-800">
-                                        <span>${fechaParte}</span>
-                                        <span class="text-[#004b87]">${p.tipo === 'paternidad' ? 'P' : p.horas + 'h'}</span>
+                                    <div class="flex justify-between font-bold text-gray-800 border-b border-gray-200 pb-1.5">
+                                        <span>Fecha: ${fechaParte}</span>
+                                        <span class="text-[#004b87] text-sm">${valorHorasTexto}</span>
                                     </div>
-                                    <div class="text-gray-600 whitespace-pre-line">${p.tareas || 'Sin descripción de tareas.'}</div>
+                                    <div class="text-gray-700 whitespace-pre-line leading-relaxed">${p.tareas || 'Sin descripción de tareas.'}</div>
                                 </div>
                                 <div class="text-[11px] text-gray-400 italic flex justify-between">
                                     <span>Registrado el ${fechaReg}</span>
-                                    <span class="font-bold text-gray-700">Total: ${p.tipo === 'paternidad' ? 'P' : p.horas + 'h'}</span>
+                                    <span class="font-bold text-gray-700">Total: ${valorHorasTexto}</span>
                                 </div>
                             </div>
 
                             <!-- Pie oficial visible solo al imprimir (1 por folio) -->
-                            <div class="pie-folio-print hidden flex-col gap-8 pt-6 mt-auto">
-                                <div class="grid grid-cols-2 gap-8 text-xs text-gray-600 pt-4">
-                                    <div class="border-t border-gray-400 pt-2 text-center">Firma del Trabajador / Encargado</div>
-                                    <div class="border-t border-gray-400 pt-2 text-center">Vº Bº Jefe de Obra / Administración</div>
+                            <div class="pie-folio-print">
+                                <div class="grid grid-cols-2 gap-8 text-xs text-gray-600 mb-3">
+                                    <div class="border-t border-gray-400 pt-1.5 text-center">Firma del Trabajador / Encargado</div>
+                                    <div class="border-t border-gray-400 pt-1.5 text-center">Vº Bº Jefe de Obra / Administración</div>
                                 </div>
-                                <div class="pt-4 border-t border-gray-200 flex justify-between text-xs text-gray-500 font-medium">
+                                <div class="flex justify-between text-[11px] text-gray-500 font-medium">
                                     <div>CSV Construcción S.L.</div>
                                     <div>Parte #${p.id_parte} · ${fechaParte}</div>
                                 </div>
@@ -1687,11 +1720,9 @@
                     selJefe.innerHTML = '<option value="">-- Selecciona Jefe de Obra --</option>';
 
                     dataUsers.usuarios.forEach(u => {
-                        // Poblar selects normales
                         if (u.rol === 'encargado') selEncargado.innerHTML += `<option value="${u.id_usuario}">${u.nombre}</option>`;
                         if (u.rol === 'JEFE_DE_OBRA' || u.rol === 'jefe_de_obra' || u.rol === 'jefedeobra') selJefe.innerHTML += `<option value="${u.id_usuario}">${u.nombre}</option>`;
                         
-                        // Poblar checkboxes para la asignación masiva de plantilla
                         if (u.rol === 'operario' || u.rol === 'encargado') {
                             contenedorTrabajadores.innerHTML += `
                                 <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition border-b border-gray-100 last:border-0">
@@ -1755,7 +1786,6 @@
             btnSubmit.textContent = 'Asignando...';
 
             try {
-                // Ejecutamos las peticiones para cada trabajador seleccionado simultáneamente
                 const promesas = idsTrabajadores.map(id_operario => {
                     return fetch('/api/admin/asignaciones-plantilla', { 
                         method: 'POST', 
@@ -1770,7 +1800,7 @@
                 if (todosExitosos) {
                     alert(`✅ ¡${idsTrabajadores.length} trabajador(es) asignado(s) al encargado con éxito!`);
                     cargarListasAsignacionesGuardadas();
-                    seleccionarTodosTrabajadoresAsignacion(false); // Limpiar selección tras asignar
+                    seleccionarTodosTrabajadoresAsignacion(false);
                 } else {
                     alert('⚠️ Algunas asignaciones no pudieron guardarse. Revisa la lista actual.');
                     cargarListasAsignacionesGuardadas();
@@ -1875,7 +1905,6 @@
                     return;
                 }
 
-                // Generar array de días entre inicio y fin
                 const diasArray = [];
                 let curr = new Date(`${rango.inicio}T00:00:00`);
                 const dFin = new Date(`${rango.fin}T00:00:00`);
@@ -1886,7 +1915,6 @@
 
                 const letrasDiasMap = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
-                // Agrupar por obra -> operario (replicando el Excel matricial)
                 const obrasMap = new Map();
                 data.partes.forEach(p => {
                     if (!obrasMap.has(p.id_obra)) {
