@@ -1037,6 +1037,63 @@ app.get('/api/admin/jefe-total-horas/:id_usuario', async (req, res) => {
 });
 
 // ==========================================
+// RUTA: Visualización de quincena para admin (JSON)
+// ==========================================
+app.get('/api/admin/quincena', async (req, res) => {
+  try {
+    const { inicio, fin, id_obra, id_usuario } = req.query;
+    if (!inicio || !fin) {
+      return res.status(400).json({ success: false, error: 'Faltan parámetros inicio o fin' });
+    }
+
+    let query = `
+      SELECT
+          pt.id_parte,
+          pt.id_usuario,
+          pt.id_obra,
+          TO_CHAR(pt.fecha, 'YYYY-MM-DD') AS fecha,
+          pt.horas,
+          pt.tareas,
+          COALESCE(pt.tipo, 'trabajo') AS tipo,
+          u.nombre AS operario_nombre,
+          u.codigo_operario,
+          u.categoria,
+          o.nombre AS obra_nombre
+       FROM partes_trabajo pt
+       JOIN usuarios u ON pt.id_usuario = u.id_usuario
+       JOIN obras o ON pt.id_obra = o.id_obra
+       WHERE pt.fecha BETWEEN $1::date AND $2::date
+    `;
+    const params = [inicio, fin];
+    let idx = 3;
+
+    if (id_obra && id_obra !== '' && id_obra !== 'todas' && id_obra !== 'undefined' && id_obra !== 'null') {
+      query += ` AND pt.id_obra = $${idx++}::int`;
+      params.push(id_obra);
+    }
+
+    if (id_usuario && id_usuario !== '' && id_usuario !== 'todos' && id_usuario !== 'undefined' && id_usuario !== 'null') {
+      query += ` AND pt.id_usuario = $${idx++}::int`;
+      params.push(id_usuario);
+    }
+
+    query += ` ORDER BY o.nombre ASC, u.nombre ASC, pt.fecha ASC, pt.id_parte ASC`;
+
+    const partesRes = await pool.query(query, params);
+
+    res.json({
+      success: true,
+      inicio,
+      fin,
+      partes: partesRes.rows
+    });
+  } catch (error) {
+    console.error('Error al consultar la quincena de admin:', error);
+    res.status(500).json({ success: false, error: 'Error interno en el servidor' });
+  }
+});
+
+// ==========================================
 // RUTA: Visualización de quincena para encargado (JSON)
 // ==========================================
 app.get('/api/encargado/quincena', async (req, res) => {
