@@ -134,7 +134,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans">
+<body class="bg-slate-100 font-sans text-slate-800 antialiased">
     <script>
         (function() {
             const usuarioId = localStorage.getItem('usuario_id');
@@ -151,159 +151,166 @@
         
         <!-- ================= SIDEBAR / MENÚ LATERAL DESPLEGABLE ================= -->
         <div id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 bg-[#ffcc00] text-[#004b87] flex flex-col shadow-2xl border-r-4 border-[#004b87] overflow-y-auto shrink-0 transform -translate-x-full transition-transform duration-300 ease-in-out">
-            <div class="p-6 border-b border-yellow-500 flex items-center justify-between">
+            <div class="p-6 border-b border-yellow-500/80 flex items-center justify-between">
                 <div class="text-2xl font-extrabold tracking-tight">CSV Admin</div>
                 <div class="flex items-center gap-2">
-                    <a href="index.html" class="text-sm font-bold opacity-70 hover:opacity-100" title="Volver al selector">🏠</a>
-                    <button onclick="toggleSidebar()" class="text-lg font-bold p-1 hover:bg-yellow-400 rounded">✕</button>
+                    <a href="index.html" class="text-sm font-bold opacity-75 hover:opacity-100 p-1.5 hover:bg-yellow-400 rounded-lg transition" title="Volver al selector">🏠</a>
+                    <button onclick="toggleSidebar()" class="text-base font-bold p-1.5 hover:bg-yellow-400 rounded-lg transition">✕</button>
                 </div>
             </div>
             
-            <nav class="p-4 space-y-1.5 flex-1 overflow-y-auto font-semibold">
-                <button onclick="cambiarVista('dashboard')" id="btn-dashboard" class="w-full text-left p-3 rounded-lg bg-yellow-400 text-[#004b87] font-bold transition flex items-center gap-2 shadow-sm">
+            <nav class="p-4 space-y-1.5 flex-1 overflow-y-auto font-semibold text-sm">
+                <button onclick="cambiarVista('dashboard')" id="btn-dashboard" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-yellow-400 text-[#004b87] font-bold transition flex items-center gap-2.5 shadow-sm">
                     <span>📊</span> Panel de Administración
                 </button>
-                <button onclick="cambiarVista('partes')" id="btn-partes" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('partes')" id="btn-partes" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>📄</span> Partes
                 </button>
-                <button onclick="cambiarVista('obras')" id="btn-obras" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('obras')" id="btn-obras" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>🏗️</span> Obras
                 </button>
-                <button onclick="cambiarVista('usuarios')" id="btn-usuarios" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('usuarios')" id="btn-usuarios" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>👥</span> Usuarios
                 </button>
-                <button onclick="cambiarVista('asignaciones')" id="btn-asignaciones" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('asignaciones')" id="btn-asignaciones" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>🔗</span> Asignaciones (Cuadrillas y Obras)
                 </button>
-                <button onclick="cambiarVista('quincena')" id="btn-quincena" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('quincena')" id="btn-quincena" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>📅</span> Quincena
                 </button>
-                <button onclick="cambiarVista('dedicacion')" id="btn-dedicacion" class="w-full text-left p-3 rounded-lg opacity-80 hover:bg-yellow-300 transition flex items-center gap-2">
+                <button onclick="cambiarVista('dedicacion')" id="btn-dedicacion" class="w-full text-left px-3.5 py-2.5 rounded-xl opacity-85 hover:bg-yellow-300/90 transition flex items-center gap-2.5">
                     <span>📈</span> Dedicación Jefes de Obra
                 </button>
             </nav>
 
-            <div class="p-3 text-[10px] opacity-70 text-center font-bold border-t border-yellow-500/50">CSV Partes v2.8</div>
+            <div class="p-3 text-[11px] opacity-75 text-center font-bold border-t border-yellow-500/50">CSV Partes v2.8</div>
         </div>
 
-        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden"></div>
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-20 hidden"></div>
 
         <!-- ================= CONTENIDO PRINCIPAL ================= -->
         <div class="flex-1 flex flex-col overflow-hidden w-full">
-            <header class="bg-white p-4 md:p-6 shadow-sm flex justify-between items-center z-10 border-b border-gray-200">
+            <header class="bg-white px-4 py-3.5 md:px-8 md:py-4 shadow-xs flex justify-between items-center z-10 border-b border-slate-200">
                 <div class="flex items-center gap-3">
-                    <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-yellow-100 text-[#004b87] hover:bg-yellow-200 transition font-bold flex items-center gap-2 text-sm shadow-sm">
-                        <span class="text-xl">☰</span> <span class="hidden sm:inline">Menú</span>
+                    <button onclick="toggleSidebar()" class="px-3 py-2 rounded-xl bg-amber-100/80 text-[#004b87] hover:bg-amber-200/80 transition font-bold flex items-center gap-2 text-sm border border-amber-200/70">
+                        <span class="text-lg leading-none">☰</span> <span class="hidden sm:inline">Menú</span>
                     </button>
-                    <h1 id="titulo-seccion" class="text-lg md:text-2xl font-bold text-[#004b87]">Panel de Administración</h1>
+                    <h1 id="titulo-seccion" class="text-lg md:text-xl font-extrabold text-[#004b87] tracking-tight">Panel de Administración</h1>
                 </div>
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-bold text-[#004b87] hidden sm:inline">Administrador</span>
-                        <div class="w-10 h-10 bg-yellow-400 rounded-full border-2 border-[#004b87] flex items-center justify-center font-bold text-[#004b87]">A</div>
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs sm:text-sm font-bold text-[#004b87] hidden sm:inline">Administrador</span>
+                        <div class="w-9 h-9 bg-[#ffcc00] rounded-full border-2 border-[#004b87] flex items-center justify-center font-extrabold text-sm text-[#004b87]">A</div>
                     </div>
-                    <button onclick="cerrarSesion()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="Cerrar Sesión">
+                    <button onclick="cerrarSesion()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Cerrar Sesión">
                         <span>🚪</span> <span class="hidden sm:inline">Salir</span>
                     </button>
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50">
+            <main class="flex-1 overflow-y-auto p-4 md:p-7 bg-slate-50/90">
 
                 <!-- 1. VISTA: DASHBOARD -->
-                <section id="seccion-dashboard" class="vista-panel space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                            <h2 class="text-lg font-bold text-red-700 flex items-center gap-2">
-                                ⚠ Alertas: Partes Pendientes
-                            </h2>
-                            <button onclick="descartarTodosLosPendientes()" id="btnDescartarTodos" class="hidden bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs px-4 py-2 rounded-lg transition shadow-sm items-center gap-2">
+                <section id="seccion-dashboard" class="vista-panel space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 mb-4 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-red-700 flex items-center gap-2">
+                                    ⚠ Alertas: Partes Pendientes
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Operarios con días pendientes sin parte registrado. Selecciona una acción o estado para cada fecha.</p>
+                            </div>
+                            <button onclick="descartarTodosLosPendientes()" id="btnDescartarTodos" class="hidden bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs px-4 py-2 rounded-xl transition items-center gap-2 shrink-0">
                                 <span>🗑️</span> Descartar TODOS los pendientes
                             </button>
                         </div>
-                        <p class="text-xs text-gray-500 mb-4">Operarios con días pendientes sin parte registrado. Selecciona una acción o estado para cada fecha:</p>
-                        <div id="listaAlertas" class="space-y-3">
-                            <div class="p-4 rounded bg-gray-50 text-gray-500 text-sm">Cargando estado del personal...</div>
+                        <div id="listaAlertas" class="space-y-3.5">
+                            <div class="p-4 rounded-xl bg-slate-50 text-slate-500 text-sm">Cargando estado del personal...</div>
                         </div>
                     </div>
                 </section>
 
                 <!-- 2. VISTA: PARTES -->
-                <section id="seccion-partes" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 no-print">
+                <section id="seccion-partes" class="vista-panel hidden space-y-6 max-w-5xl mx-auto">
+                    <div class="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200 space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-100 no-print">
                             <div>
-                                <h2 class="text-lg font-bold text-[#004b87]">Generación de Informes en PDF</h2>
-                                <p class="text-xs text-gray-600">Filtra por operario, obra o rango de fechas. Imprime un parte individual o todos los del listado (1 parte por folio).</p>
+                                <h2 class="text-lg font-extrabold text-[#004b87]">Generación de Informes y Partes</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Filtra por operario, obra o rango de fechas. Imprime un parte individual o todos los del listado (1 parte por folio).</p>
                             </div>
-                            <button onclick="imprimirTodosLosPartes()" class="bg-[#004b87] text-white font-bold text-xs px-5 py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center gap-2">
+                            <button onclick="imprimirTodosLosPartes()" class="bg-[#004b87] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs hover:bg-blue-900 transition flex items-center gap-2 shrink-0">
                                 <span>📄</span> Imprimir Todos (Listado)
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 no-print">
-                            <div>
-                                <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Operario</label>
-                                <select id="filtroOperario" class="w-full border border-gray-300 p-2 rounded-lg bg-white text-sm outline-none">
-                                    <option value="">-- Todos los operarios --</option>
-                                </select>
+                        <!-- Barra de Filtros Ordenada -->
+                        <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 space-y-4 no-print">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase tracking-wide mb-1.5">Operario</label>
+                                    <select id="filtroOperario" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white text-sm text-slate-700 outline-none focus:border-[#004b87] transition">
+                                        <option value="">-- Todos los operarios --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase tracking-wide mb-1.5">Obra</label>
+                                    <select id="filtroObra" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white text-sm text-slate-700 outline-none focus:border-[#004b87] transition">
+                                        <option value="">-- Todas las obras --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase tracking-wide mb-1.5">Desde Fecha</label>
+                                    <input type="date" id="filtroFechaInicio" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white text-sm text-slate-700 outline-none focus:border-[#004b87] transition" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase tracking-wide mb-1.5">Hasta Fecha</label>
+                                    <input type="date" id="filtroFechaFin" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white text-sm text-slate-700 outline-none focus:border-[#004b87] transition" />
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Obra</label>
-                                <select id="filtroObra" class="w-full border border-gray-300 p-2 rounded-lg bg-white text-sm outline-none">
-                                    <option value="">-- Todas las obras --</option>
-                                </select>
+
+                            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                                <button onclick="buscarPartesFiltrados(true)" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-xs hover:bg-yellow-400 transition">
+                                    🔍 Aplicar Filtros
+                                </button>
+                                <button onclick="limpiarFiltros()" class="bg-white text-slate-700 border border-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-slate-100 transition">
+                                    Limpiar Filtros
+                                </button>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Desde Fecha</label>
-                                <input type="date" id="filtroFechaInicio" class="w-full border border-gray-300 p-2 rounded-lg bg-white text-sm outline-none" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Hasta Fecha</label>
-                                <input type="date" id="filtroFechaFin" class="w-full border border-gray-300 p-2 rounded-lg bg-white text-sm outline-none" />
-                            </div>
-                        </div>
-                        <div class="mb-6 no-print flex flex-wrap gap-3">
-                            <button onclick="buscarPartesFiltrados(true)" class="bg-[#ffcc00] text-[#004b87] font-bold text-xs px-5 py-2.5 rounded-lg shadow hover:bg-yellow-400 transition">
-                                🔍 Aplicar Filtros
-                            </button>
-                            <button onclick="limpiarFiltros()" class="bg-gray-200 text-gray-700 font-bold text-xs px-4 py-2.5 rounded-lg hover:bg-gray-300 transition">
-                                Limpiar Filtros
-                            </button>
                         </div>
 
-                        <div id="vista-plantilla-pdf" class="bg-white p-8 rounded-lg border border-gray-300 max-w-2xl mx-auto space-y-6 font-sans">
-                            <div id="cabecera-global-screen" class="flex justify-between items-start border-b-2 border-gray-800 pb-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 bg-[#ffcc00] rounded-xl flex items-center justify-center font-black text-[#004b87] text-xl border-2 border-[#004b87] shadow-sm">
+                        <!-- Hoja / Vista de Partes -->
+                        <div id="vista-plantilla-pdf" class="bg-white p-5 sm:p-7 rounded-2xl border border-slate-200/90 max-w-3xl mx-auto space-y-6 font-sans">
+                            <div id="cabecera-global-screen" class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border-b border-slate-200 pb-4">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-11 h-11 bg-[#ffcc00] rounded-xl flex items-center justify-center font-black text-[#004b87] text-lg border-2 border-[#004b87] shrink-0">
                                         CSV
                                     </div>
                                     <div>
-                                        <h1 class="text-lg font-extrabold text-gray-900">Informe de Partes de Trabajo</h1>
-                                        <p id="infoPeriodo" class="text-xs text-gray-600 font-medium">Período: General</p>
+                                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Informe de Partes de Trabajo</h1>
+                                        <p id="infoPeriodo" class="text-xs text-slate-500 font-medium mt-0.5">Período: General</p>
                                     </div>
                                 </div>
-                                <div class="text-right text-xs text-gray-500">
-                                    <span class="font-bold text-gray-700">Emisión:</span> <span id="fechaEmision"></span>
+                                <div class="text-left sm:text-right text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                    <span class="font-bold text-slate-700">Emisión:</span> <span id="fechaEmision"></span>
                                 </div>
                             </div>
 
-                            <div id="contenedorPlantillaPartes" class="space-y-6">
-                                <div class="text-center text-gray-400 py-8 text-sm">Selecciona los filtros y haz clic en "Aplicar Filtros".</div>
+                            <div id="contenedorPlantillaPartes" class="space-y-4">
+                                <div class="text-center text-slate-400 py-8 text-sm">Selecciona los filtros y haz clic en "Aplicar Filtros".</div>
                             </div>
 
                             <!-- Controles de Paginación de 50 en 50 -->
-                            <div id="controlesPaginacion" class="flex justify-between items-center pt-6 mt-6 border-t border-gray-200 no-print hidden">
-                                <button onclick="paginaAnterior()" id="btnPagAnterior" class="bg-gray-200 text-gray-700 font-bold text-xs px-4 py-2 rounded-lg hover:bg-gray-300 transition disabled:opacity-50" disabled>
+                            <div id="controlesPaginacion" class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-5 mt-4 border-t border-slate-200 no-print hidden">
+                                <button onclick="paginaAnterior()" id="btnPagAnterior" class="w-full sm:w-auto bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs px-4 py-2 rounded-xl hover:bg-slate-200 transition disabled:opacity-40" disabled>
                                     ⬅️ Anteriores (50)
                                 </button>
                                 <span id="textoPaginacion" class="text-xs font-bold text-[#004b87]">Mostrando registros 1 - 50</span>
-                                <button onclick="paginaSiguiente()" id="btnPagSiguiente" class="bg-[#ffcc00] text-[#004b87] font-bold text-xs px-4 py-2 rounded-lg shadow hover:bg-yellow-400 transition">
+                                <button onclick="paginaSiguiente()" id="btnPagSiguiente" class="w-full sm:w-auto bg-[#ffcc00] text-[#004b87] font-bold text-xs px-4 py-2 rounded-xl shadow-xs hover:bg-yellow-400 transition disabled:opacity-40">
                                     Siguientes (50) ➡️
                                 </button>
                             </div>
 
-                            <div id="pie-global-screen" class="pt-6 border-t border-gray-200 flex justify-between text-xs text-gray-500 font-medium">
+                            <div id="pie-global-screen" class="pt-4 border-t border-slate-100 flex justify-between text-xs text-slate-400 font-medium">
                                 <div>CSV Construcción S.L.</div>
                                 <div>Vista en pantalla</div>
                             </div>
@@ -312,41 +319,41 @@
                 </section>
 
                 <!-- 3. VISTA: OBRAS -->
-                <section id="seccion-obras" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                        <h2 class="text-lg font-bold text-[#004b87] mb-2">Gestión de Obras</h2>
-                        <p class="text-xs text-gray-600 mb-4">Crea nuevas obras o habilita/deshabilita las existentes en el sistema.</p>
+                <section id="seccion-obras" class="vista-panel hidden space-y-6 max-w-5xl mx-auto">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <div class="pb-4 mb-4 border-b border-slate-100">
+                            <h2 class="text-lg font-extrabold text-[#004b87]">Gestión de Obras</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Crea nuevas obras o habilita/deshabilita las existentes en el sistema.</p>
+                        </div>
                         
-                        <form id="formNuevaObra" onsubmit="crearObra(event)" class="flex gap-3 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                            <input type="text" id="nombreNuevaObra" placeholder="Nombre de la nueva obra..." class="flex-1 border border-gray-300 p-2 rounded-lg text-sm outline-none" required />
-                            <button type="submit" class="bg-[#ffcc00] text-[#004b87] font-bold text-xs px-5 py-2 rounded-lg shadow hover:bg-yellow-400 transition">
+                        <form id="formNuevaObra" onsubmit="crearObra(event)" class="flex flex-col sm:flex-row gap-3 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <input type="text" id="nombreNuevaObra" placeholder="Nombre de la nueva obra..." class="flex-1 border border-slate-300 px-3.5 py-2 rounded-xl text-sm bg-white outline-none focus:border-[#004b87] transition" required />
+                            <button type="submit" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-xs hover:bg-yellow-400 transition shrink-0">
                                 ➕ Añadir Obra
                             </button>
                         </form>
 
-                        <div id="listaObrasAdmin" class="space-y-2">
-                            <div class="p-4 bg-gray-50 rounded text-sm text-gray-500">Cargando obras...</div>
+                        <div id="listaObrasAdmin" class="space-y-2.5">
+                            <div class="p-4 bg-slate-50 rounded-xl text-sm text-slate-500">Cargando obras...</div>
                         </div>
                     </div>
                 </section>
 
                 <!-- 4. VISTA: USUARIOS -->
-                <section id="seccion-usuarios" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-                        <div class="flex justify-between items-center mb-4">
-                            <div>
-                                <h2 class="text-lg font-bold text-[#004b87]">Gestión de Personal y Roles</h2>
-                                <p class="text-xs text-gray-600">Da de alta, edita datos, restablece contraseñas o filtra a los trabajadores del sistema.</p>
-                            </div>
+                <section id="seccion-usuarios" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <div class="pb-4 mb-5 border-b border-slate-100">
+                            <h2 class="text-lg font-extrabold text-[#004b87]">Gestión de Personal y Roles</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Da de alta, edita datos, restablece contraseñas o filtra a los trabajadores del sistema.</p>
                         </div>
 
                         <!-- Formulario de Registro de Usuario -->
-                        <form id="formNuevoUsuario" onsubmit="crearUsuario(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                            <input type="text" id="codigoOperario" placeholder="Código de Empleado (ej: 564)" class="border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white font-bold" required />
-                            <input type="text" id="nombreUsuario" placeholder="Nombre y Apellidos" class="border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white" required />
-                            <input type="email" id="emailUsuario" placeholder="Correo electrónico" class="border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white" required />
-                            <input type="password" id="passUsuario" placeholder="Contraseña temporal" class="border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white" required />
-                            <select id="rolUsuario" class="border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white font-semibold">
+                        <form id="formNuevoUsuario" onsubmit="crearUsuario(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <input type="text" id="codigoOperario" placeholder="Código de Empleado (ej: 564)" class="border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white font-bold focus:border-[#004b87] transition" required />
+                            <input type="text" id="nombreUsuario" placeholder="Nombre y Apellidos" class="border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white focus:border-[#004b87] transition" required />
+                            <input type="email" id="emailUsuario" placeholder="Correo electrónico" class="border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white focus:border-[#004b87] transition" required />
+                            <input type="password" id="passUsuario" placeholder="Contraseña temporal" class="border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white focus:border-[#004b87] transition" required />
+                            <select id="rolUsuario" class="border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white font-semibold focus:border-[#004b87] transition">
                                 <option value="operario">Operario</option>
                                 <option value="encargado">Encargado</option>
                                 <option value="jefe_de_obra">Jefe de Obra</option>
@@ -355,102 +362,102 @@
                             
                             <!-- Desplegable y gestión de Categorías Profesionales -->
                             <div class="flex gap-2">
-                                <select id="categoriaUsuario" class="flex-1 border border-gray-300 p-2 rounded-lg text-sm outline-none bg-white font-semibold" required>
+                                <select id="categoriaUsuario" class="flex-1 border border-slate-300 px-3 py-2 rounded-xl text-sm outline-none bg-white font-semibold focus:border-[#004b87] transition" required>
                                     <option value="">-- Selecciona Categoría --</option>
                                 </select>
-                                <button type="button" onclick="abrirModalCategorias()" class="bg-blue-50 text-[#004b87] border border-blue-200 px-3 py-2 rounded-lg text-xs font-bold hover:bg-blue-100 transition" title="Gestionar Categorías">⚙ Gestionar</button>
+                                <button type="button" onclick="abrirModalCategorias()" class="bg-blue-50 text-[#004b87] border border-blue-200 px-3 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition shrink-0" title="Gestionar Categorías">⚙ Gestionar</button>
                             </div>
 
-                            <button type="submit" class="bg-[#ffcc00] text-[#004b87] font-bold text-xs px-5 py-2.5 rounded-lg shadow hover:bg-yellow-400 transition sm:col-span-2 lg:col-span-3">
+                            <button type="submit" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-xs hover:bg-yellow-400 transition sm:col-span-2 lg:col-span-3">
                                 ➕ Registrar Nuevo Trabajador
                             </button>
                         </form>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 p-3.5 bg-blue-50/70 rounded-xl border border-blue-100">
                             <div>
                                 <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">🔍 Filtrar por Nombre</label>
-                                <input type="text" id="busqNombre" placeholder="Escribe un nombre..." oninput="filtrarUsuariosLista()" class="w-full border border-gray-300 p-2 rounded-lg text-xs outline-none bg-white" />
+                                <input type="text" id="busqNombre" placeholder="Escribe un nombre..." oninput="filtrarUsuariosLista()" class="w-full border border-slate-300 px-3 py-1.5 rounded-xl text-xs outline-none bg-white focus:border-[#004b87] transition" />
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">🔍 Filtrar por Código</label>
-                                <input type="text" id="busqCodigo" placeholder="Escribe un código..." oninput="filtrarUsuariosLista()" class="w-full border border-gray-300 p-2 rounded-lg text-xs outline-none bg-white" />
+                                <input type="text" id="busqCodigo" placeholder="Escribe un código..." oninput="filtrarUsuariosLista()" class="w-full border border-slate-300 px-3 py-1.5 rounded-xl text-xs outline-none bg-white focus:border-[#004b87] transition" />
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-[#004b87] uppercase mb-1">🔍 Filtrar por Categoría</label>
-                                <input type="text" id="busqCategoria" placeholder="Escribe una categoría..." oninput="filtrarUsuariosLista()" class="w-full border border-gray-300 p-2 rounded-lg text-xs outline-none bg-white" />
+                                <input type="text" id="busqCategoria" placeholder="Escribe una categoría..." oninput="filtrarUsuariosLista()" class="w-full border border-slate-300 px-3 py-1.5 rounded-xl text-xs outline-none bg-white focus:border-[#004b87] transition" />
                             </div>
                         </div>
 
-                        <div id="listaUsuariosAdmin" class="space-y-2">
-                            <div class="p-4 bg-gray-50 rounded text-sm text-gray-500">Cargando usuarios...</div>
+                        <div id="listaUsuariosAdmin" class="space-y-2.5">
+                            <div class="p-4 bg-slate-50 rounded-xl text-sm text-slate-500">Cargando usuarios...</div>
                         </div>
                     </div>
                 </section>
 
                 <!-- 5. VISTA: ASIGNACIONES -->
-                <section id="seccion-asignaciones" class="vista-panel hidden space-y-6">
+                <section id="seccion-asignaciones" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         
                         <!-- Panel de Asignación Masiva a Encargados -->
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
-                            <h2 class="text-lg font-bold text-[#004b87]">Asignar Trabajadores a Encargado</h2>
-                            <form onsubmit="asignarOperarioEncargado(event)" class="space-y-3">
+                        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                            <h2 class="text-lg font-extrabold text-[#004b87] pb-2 border-b border-slate-100">Asignar Trabajadores a Encargado</h2>
+                            <form onsubmit="asignarOperarioEncargado(event)" class="space-y-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Seleccionar Encargado Principal</label>
-                                    <select id="selectEncargado" class="w-full border border-gray-300 p-2 rounded-lg text-sm bg-white outline-none" required>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Seleccionar Encargado Principal</label>
+                                    <select id="selectEncargado" class="w-full border border-slate-300 px-3 py-2 rounded-xl text-sm bg-white outline-none focus:border-[#004b87] transition" required>
                                         <option value="">Cargando encargados...</option>
                                     </select>
                                 </div>
                                 
                                 <div>
                                     <div class="flex justify-between items-end mb-1">
-                                        <label class="block text-xs font-bold text-gray-600">Seleccionar Trabajadores (Bulk)</label>
-                                        <button type="button" onclick="seleccionarTodosTrabajadoresAsignacion(true)" class="text-[10px] font-bold text-blue-600 hover:underline">Seleccionar todos</button>
+                                        <label class="block text-xs font-bold text-slate-600">Seleccionar Trabajadores (Bulk)</label>
+                                        <button type="button" onclick="seleccionarTodosTrabajadoresAsignacion(true)" class="text-[11px] font-bold text-blue-700 hover:underline">Seleccionar todos</button>
                                     </div>
-                                    <div id="contenedorCheckboxesTrabajadores" class="border border-gray-300 p-2 rounded-lg max-h-40 overflow-y-auto bg-white space-y-1 text-sm">
-                                        <span class="text-gray-400 text-xs">Cargando trabajadores...</span>
+                                    <div id="contenedorCheckboxesTrabajadores" class="border border-slate-300 p-2.5 rounded-xl max-h-40 overflow-y-auto bg-slate-50/60 space-y-1 text-sm">
+                                        <span class="text-slate-400 text-xs">Cargando trabajadores...</span>
                                     </div>
                                     <div class="flex justify-end mt-1">
-                                        <button type="button" onclick="seleccionarTodosTrabajadoresAsignacion(false)" class="text-[10px] text-gray-500 hover:underline">Desmarcar todos</button>
+                                        <button type="button" onclick="seleccionarTodosTrabajadoresAsignacion(false)" class="text-[11px] text-slate-500 hover:underline">Desmarcar todos</button>
                                     </div>
                                 </div>
 
-                                <button type="submit" class="w-full bg-[#ffcc00] text-[#004b87] font-bold text-xs py-2.5 rounded-lg shadow hover:bg-yellow-400 transition">
+                                <button type="submit" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-xs py-2.5 rounded-xl shadow-xs hover:bg-yellow-400 transition">
                                     🔗 Asignar Masivamente a Cuadrilla
                                 </button>
                             </form>
                             
-                            <div class="pt-4 border-t">
-                                <h3 class="text-xs font-bold text-gray-700 uppercase mb-2">Asignaciones de Plantilla Actuales</h3>
+                            <div class="pt-4 border-t border-slate-100">
+                                <h3 class="text-xs font-bold text-slate-600 uppercase mb-2.5">Asignaciones de Plantilla Actuales</h3>
                                 <div id="tablaAsignacionesPlantilla" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-                                    <span class="text-gray-400">Cargando...</span>
+                                    <span class="text-slate-400">Cargando...</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
-                            <h2 class="text-lg font-bold text-[#004b87]">Asignar Obra a Jefe de Obra</h2>
-                            <form onsubmit="asignarObraJefe(event)" class="space-y-3">
+                        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                            <h2 class="text-lg font-extrabold text-[#004b87] pb-2 border-b border-slate-100">Asignar Obra a Jefe de Obra</h2>
+                            <form onsubmit="asignarObraJefe(event)" class="space-y-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Seleccionar Jefe de Obra</label>
-                                    <select id="selectJefeObra" class="w-full border border-gray-300 p-2 rounded-lg text-sm bg-white outline-none" required>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Seleccionar Jefe de Obra</label>
+                                    <select id="selectJefeObra" class="w-full border border-slate-300 px-3 py-2 rounded-xl text-sm bg-white outline-none focus:border-[#004b87] transition" required>
                                         <option value="">Cargando jefes...</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Seleccionar Obra</label>
-                                    <select id="selectObraAsignar" class="w-full border border-gray-300 p-2 rounded-lg text-sm bg-white outline-none" required>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Seleccionar Obra</label>
+                                    <select id="selectObraAsignar" class="w-full border border-slate-300 px-3 py-2 rounded-xl text-sm bg-white outline-none focus:border-[#004b87] transition" required>
                                         <option value="">Cargando obras...</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="w-full bg-[#ffcc00] text-[#004b87] font-bold text-xs py-2.5 rounded-lg shadow hover:bg-yellow-400 transition">
+                                <button type="submit" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-xs py-2.5 rounded-xl shadow-xs hover:bg-yellow-400 transition">
                                     🏗 Asignar Obra a Jefe
                                 </button>
                             </form>
-                            <div class="pt-4 border-t">
-                                <h3 class="text-xs font-bold text-gray-700 uppercase mb-2">Asignaciones de Obras Actuales</h3>
+                            <div class="pt-4 border-t border-slate-100">
+                                <h3 class="text-xs font-bold text-slate-600 uppercase mb-2.5">Asignaciones de Obras Actuales</h3>
                                 <div id="tablaAsignacionesObras" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-                                    <span class="text-gray-400">Cargando...</span>
+                                    <span class="text-slate-400">Cargando...</span>
                                 </div>
                             </div>
                         </div>
@@ -458,16 +465,16 @@
                 </section>
 
                 <!-- 6. VISTA: QUINCENA -->
-                <section id="seccion-quincena" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 max-w-2xl">
-                        <h2 class="text-lg font-bold text-[#004b87] mb-2">Centro de Visualización y Exportación Quincenal</h2>
-                        <p class="text-xs text-gray-600 mb-5">Selecciona el periodo (y opcionalmente una obra) para visualizar la matriz en pantalla o descargar el Excel con colores y fines de semana en rojo.</p>
+                <section id="seccion-quincena" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 max-w-2xl">
+                        <h2 class="text-lg font-extrabold text-[#004b87] mb-1">Centro de Visualización y Exportación Quincenal</h2>
+                        <p class="text-xs text-slate-500 mb-5">Selecciona el periodo (y opcionalmente una obra) para visualizar la matriz en pantalla o descargar el Excel con colores y fines de semana en rojo.</p>
                         
                         <div class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Periodo de Consulta</label>
-                                    <select id="selectorPeriodo" onchange="cambiarPeriodo()" class="w-full border border-gray-300 p-2.5 rounded-lg bg-gray-50 text-sm outline-none font-semibold">
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase mb-1.5">Periodo de Consulta</label>
+                                    <select id="selectorPeriodo" onchange="cambiarPeriodo()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-slate-50 text-sm outline-none font-semibold focus:border-[#004b87] transition">
                                         <option value="q1_actual">1ª Quincena (Mes Actual)</option>
                                         <option value="q2_actual">2ª Quincena (Mes Actual)</option>
                                         <option value="q1_anterior">1ª Quincena (Mes Anterior)</option>
@@ -477,47 +484,47 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Filtrar por Obra (Opcional)</label>
-                                    <select id="filtroObraQuincena" class="w-full border border-gray-300 p-2.5 rounded-lg bg-gray-50 text-sm outline-none font-semibold">
+                                    <label class="block text-[11px] font-bold text-[#004b87] uppercase mb-1.5">Filtrar por Obra (Opcional)</label>
+                                    <select id="filtroObraQuincena" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-slate-50 text-sm outline-none font-semibold focus:border-[#004b87] transition">
                                         <option value="">-- Todas las obras --</option>
                                     </select>
                                 </div>
                             </div>
 
-                            <div id="bloquePersonalizado" class="hidden grid grid-cols-2 gap-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <div id="bloquePersonalizado" class="hidden grid grid-cols-2 gap-3 p-3.5 bg-amber-50 rounded-xl border border-amber-200">
                                 <div>
-                                    <label class="block text-[10px] font-bold uppercase text-[#004b87]">Desde</label>
-                                    <input type="date" id="fechaInicio" class="w-full border border-gray-300 p-1.5 rounded bg-white text-xs outline-none" />
+                                    <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Desde</label>
+                                    <input type="date" id="fechaInicio" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold uppercase text-[#004b87]">Hasta</label>
-                                    <input type="date" id="fechaFin" class="w-full border border-gray-300 p-1.5 rounded bg-white text-xs outline-none" />
+                                    <label class="block text-[10px] font-bold uppercase text-[#004b87] mb-1">Hasta</label>
+                                    <input type="date" id="fechaFin" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs outline-none" />
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <button onclick="verQuincenaEnPantalla()" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-sm py-3 rounded-lg shadow hover:bg-yellow-400 transition flex items-center justify-center gap-2">
+                                <button onclick="verQuincenaEnPantalla()" class="w-full bg-[#ffcc00] text-[#004b87] font-extrabold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-yellow-400 transition flex items-center justify-center gap-2">
                                     👁️ Visualizar en Pantalla
                                 </button>
-                                <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-sm py-3 rounded-lg shadow hover:bg-blue-900 transition flex items-center justify-center gap-2">
+                                <button onclick="descargarInforme()" class="w-full bg-[#004b87] text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-xs hover:bg-blue-900 transition flex items-center justify-center gap-2">
                                     📥 Descargar Excel Matricial
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div id="contenedorMatrizQuincena" class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+                    <div id="contenedorMatrizQuincena" class="hidden bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
                             <div>
                                 <h3 class="text-base font-extrabold text-[#004b87]">Vista Previa de Matriz Quincenal</h3>
-                                <p id="subtituloMatrizQuincena" class="text-xs text-gray-500 font-medium"></p>
+                                <p id="subtituloMatrizQuincena" class="text-xs text-slate-500 font-medium"></p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
-                                <span class="px-2 py-1 rounded bg-[#ffc0cb] text-[#990033] border border-pink-300">V: Vacaciones</span>
-                                <span class="px-2 py-1 rounded bg-[#90ee90] text-[#003300] border border-green-300">B: Baja</span>
-                                <span class="px-2 py-1 rounded bg-[#add8e6] text-[#000066] border border-blue-300">P / Permiso</span>
-                                <span class="px-2 py-1 rounded bg-red-600 text-white">Fin de semana</span>
-                                <button onclick="cerrarMatrizQuincena()" class="ml-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded">✕ Cerrar vista</button>
+                                <span class="px-2 py-1 rounded-lg bg-[#ffc0cb] text-[#990033] border border-pink-300">V: Vacaciones</span>
+                                <span class="px-2 py-1 rounded-lg bg-[#90ee90] text-[#003300] border border-green-300">B: Baja</span>
+                                <span class="px-2 py-1 rounded-lg bg-[#add8e6] text-[#000066] border border-blue-300">P / Permiso</span>
+                                <span class="px-2 py-1 rounded-lg bg-red-600 text-white">Fin de semana</span>
+                                <button onclick="cerrarMatrizQuincena()" class="ml-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">✕ Cerrar vista</button>
                             </div>
                         </div>
 
@@ -526,17 +533,17 @@
                 </section>
 
                 <!-- 7. VISTA: DEDICACIÓN MENSUAL DE JEFES DE OBRA -->
-                <section id="seccion-dedicacion" class="vista-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
+                <section id="seccion-dedicacion" class="vista-panel hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
                             <div>
-                                <h2 class="text-lg font-bold text-[#004b87] mb-1">Dedicación y Progreso de Jefes de Obra</h2>
-                                <p class="text-xs text-gray-600">Listado de todos los jefes de obra activos con las horas acumuladas del mes en curso frente al objetivo mensual (160h).</p>
+                                <h2 class="text-lg font-extrabold text-[#004b87] mb-0.5">Dedicación y Progreso de Jefes de Obra</h2>
+                                <p class="text-xs text-slate-500">Listado de todos los jefes de obra activos con las horas acumuladas del mes en curso frente al objetivo mensual (160h).</p>
                             </div>
                         </div>
 
-                        <div id="contenedorTarjetasJefes" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="p-4 bg-gray-50 rounded-xl text-sm text-gray-500">Cargando Jefes de Obra...</div>
+                        <div id="contenedorTarjetasJefes" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="p-4 bg-slate-50 rounded-xl text-sm text-slate-500">Cargando Jefes de Obra...</div>
                         </div>
                     </div>
                 </section>
@@ -546,67 +553,67 @@
     </div>
 
     <!-- ================= MODALES ================= -->
-    <div id="modalEditarParte" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalEditarParte" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-base">✏️ Modificar Parte de Trabajo</h3>
-                <button onclick="cerrarModalEdicion()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalEdicion()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="modalIdParte" />
                 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Horas Trabajadas</label>
-                    <input type="number" id="modalHoras" step="0.5" min="0" max="24" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50" />
+                    <input type="number" id="modalHoras" step="0.5" min="0" max="24" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Descripción de Tareas</label>
-                    <textarea id="modalTareas" rows="3" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50"></textarea>
+                    <textarea id="modalTareas" rows="3" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]"></textarea>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Buscar Obra (Escribe para filtrar)</label>
-                    <input type="text" id="buscadorObraInput" oninput="filtrarObrasModal(this.value)" placeholder="Escribe el nombre de la obra..." class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 mb-2 font-semibold" autocomplete="off" />
-                    <div id="listaObrasResultados" class="border rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-gray-100 shadow-inner"></div>
+                    <input type="text" id="buscadorObraInput" oninput="filtrarObrasModal(this.value)" placeholder="Escribe el nombre de la obra..." class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 mb-2 font-semibold outline-none focus:border-[#004b87]" autocomplete="off" />
+                    <div id="listaObrasResultados" class="border border-slate-200 rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-slate-100"></div>
                     <input type="hidden" id="modalIdObraSeleccionada" />
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end gap-3">
-                <button onclick="cerrarModalEdicion()" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-300 transition">Cancelar</button>
-                <button onclick="guardarEdicionParteModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="cerrarModalEdicion()" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-300 transition">Cancelar</button>
+                <button onclick="guardarEdicionParteModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow-xs hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
             </div>
         </div>
     </div>
 
-    <div id="modalEditarUsuario" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalEditarUsuario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-base">✏️ Modificar Datos del Trabajador</h3>
-                <button onclick="cerrarModalEditarUsuario()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalEditarUsuario()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="editUserId" />
                 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Código de Empleado</label>
-                    <input type="text" id="editUserCodigo" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-bold" />
+                    <input type="text" id="editUserCodigo" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 font-bold outline-none focus:border-[#004b87]" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Nombre y Apellidos</label>
-                    <input type="text" id="editUserNombre" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50" />
+                    <input type="text" id="editUserNombre" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Correo Electrónico</label>
-                    <input type="email" id="editUserEmail" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50" />
+                    <input type="email" id="editUserEmail" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Rol en el Sistema</label>
-                        <select id="editUserRol" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-semibold">
+                        <select id="editUserRol" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 font-semibold outline-none focus:border-[#004b87]">
                             <option value="operario">Operario</option>
                             <option value="encargado">Encargado</option>
                             <option value="jefe_de_obra">Jefe de Obra</option>
@@ -615,89 +622,89 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Categoría Profesional</label>
-                        <select id="editUserCategoria" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-semibold">
+                        <select id="editUserCategoria" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 font-semibold outline-none focus:border-[#004b87]">
                         </select>
                     </div>
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end gap-3">
-                <button onclick="cerrarModalEditarUsuario()" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-300 transition">Cancelar</button>
-                <button onclick="guardarEdicionUsuarioModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="cerrarModalEditarUsuario()" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-300 transition">Cancelar</button>
+                <button onclick="guardarEdicionUsuarioModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow-xs hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
             </div>
         </div>
     </div>
 
-    <div id="modalEditarObra" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalEditarObra" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-base">✏️ Modificar Nombre de Obra</h3>
-                <button onclick="cerrarModalEditarObra()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalEditarObra()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="editObraId" />
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Nombre de la Obra</label>
-                    <input type="text" id="editObraNombre" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-bold" />
+                    <input type="text" id="editObraNombre" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 font-bold outline-none focus:border-[#004b87]" />
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end gap-3">
-                <button onclick="cerrarModalEditarObra()" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-300 transition">Cancelar</button>
-                <button onclick="guardarEdicionObraModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="cerrarModalEditarObra()" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-300 transition">Cancelar</button>
+                <button onclick="guardarEdicionObraModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow-xs hover:bg-yellow-400 transition">💾 Guardar Cambios</button>
             </div>
         </div>
     </div>
 
-    <div id="modalPassword" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalPassword" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-base">🔑 Restablecer Contraseña</h3>
-                <button onclick="cerrarModalPassword()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalPassword()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="passUserId" />
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Trabajador</label>
-                    <p id="passNombreOperario" class="text-sm font-extrabold text-[#004b87] bg-yellow-50 p-2.5 rounded-xl border border-yellow-200"></p>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Trabajador</label>
+                    <p id="passNombreOperario" class="text-sm font-extrabold text-[#004b87] bg-amber-50 p-2.5 rounded-xl border border-amber-200"></p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Nueva Contraseña Temporal</label>
-                    <input type="text" id="passNuevaInput" value="123456" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 font-bold" />
+                    <input type="text" id="passNuevaInput" value="123456" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 font-bold outline-none focus:border-[#004b87]" />
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end gap-3">
-                <button onclick="cerrarModalPassword()" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-300 transition">Cancelar</button>
-                <button onclick="guardarNuevaPasswordModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow hover:bg-yellow-400 transition">💾 Actualizar Contraseña</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="cerrarModalPassword()" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-300 transition">Cancelar</button>
+                <button onclick="guardarNuevaPasswordModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow-xs hover:bg-yellow-400 transition">💾 Actualizar Contraseña</button>
             </div>
         </div>
     </div>
 
-    <div id="modalCategorias" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalCategorias" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-base">⚙️ Gestionar Categorías Profesionales</h3>
-                <button onclick="cerrarModalCategorias()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalCategorias()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <div class="flex gap-2">
-                    <input type="text" id="nuevaCategoriaInput" placeholder="Nueva categoría (ej: Oficial 3ª)..." class="flex-1 border p-2.5 rounded-xl text-sm bg-gray-50 outline-none" />
-                    <button type="button" onclick="agregarCategoria()" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-xs px-4 rounded-xl shadow hover:bg-yellow-400 transition">➕ Añadir</button>
+                    <input type="text" id="nuevaCategoriaInput" placeholder="Nueva categoría (ej: Oficial 3ª)..." class="flex-1 border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]" />
+                    <button type="button" onclick="agregarCategoria()" class="bg-[#ffcc00] text-[#004b87] font-extrabold text-xs px-4 rounded-xl shadow-xs hover:bg-yellow-400 transition">➕ Añadir</button>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Categorías Actuales:</label>
-                    <div id="listaCategoriasModal" class="border rounded-xl max-h-60 overflow-y-auto divide-y divide-gray-100 bg-gray-50 p-2"></div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Categorías Actuales:</label>
+                    <div id="listaCategoriasModal" class="border border-slate-200 rounded-xl max-h-60 overflow-y-auto divide-y divide-slate-100 bg-slate-50 p-2"></div>
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end">
-                <button onclick="cerrarModalCategorias()" class="px-5 py-2 bg-[#004b87] text-white font-bold text-xs rounded-xl shadow hover:bg-blue-900 transition">Cerrar</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
+                <button onclick="cerrarModalCategorias()" class="px-5 py-2 bg-[#004b87] text-white font-bold text-xs rounded-xl shadow-xs hover:bg-blue-900 transition">Cerrar</button>
             </div>
         </div>
     </div>
 
-    <div id="modalAccionRapida" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalAccionRapida" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#004b87] text-white p-4 flex justify-between items-center">
+            <div class="bg-[#004b87] text-white px-5 py-4 flex justify-between items-center">
                 <h3 id="tituloModalAccion" class="font-bold text-base">📝 Registrar Parte Pendiente</h3>
-                <button onclick="cerrarModalAccion()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded">✕</button>
+                <button onclick="cerrarModalAccion()" class="text-white font-bold text-lg px-2 hover:bg-blue-900 rounded-lg transition">✕</button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="rapidoIdUsuario" />
@@ -706,24 +713,24 @@
 
                 <div id="bloqueHorasRapido">
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Horas</label>
-                    <input type="number" id="rapidoHoras" step="0.5" min="0" max="24" value="8" class="w-full border p-2.5 rounded-xl text-sm bg-gray-50" />
+                    <input type="number" id="rapidoHoras" step="0.5" min="0" max="24" value="8" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]" />
                 </div>
 
                 <div id="bloqueTareasRapido">
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Tareas / Detalle</label>
-                    <textarea id="rapidoTareas" rows="2" placeholder="Labores realizadas..." class="w-full border p-2.5 rounded-xl text-sm bg-gray-50"></textarea>
+                    <textarea id="rapidoTareas" rows="2" placeholder="Labores realizadas..." class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 outline-none focus:border-[#004b87]"></textarea>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#004b87] uppercase mb-1">Buscar Obra</label>
-                    <input type="text" id="buscadorObraRapidoInput" oninput="filtrarObrasRapido(this.value)" placeholder="Escribe el nombre de la obra..." class="w-full border p-2.5 rounded-xl text-sm bg-gray-50 mb-2 font-semibold" autocomplete="off" />
-                    <div id="listaObrasRapidoResultados" class="border rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-gray-100 shadow-inner"></div>
+                    <input type="text" id="buscadorObraRapidoInput" oninput="filtrarObrasRapido(this.value)" placeholder="Escribe el nombre de la obra..." class="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-50 mb-2 font-semibold outline-none focus:border-[#004b87]" autocomplete="off" />
+                    <div id="listaObrasRapidoResultados" class="border border-slate-200 rounded-xl max-h-48 overflow-y-auto bg-white divide-y divide-slate-100"></div>
                     <input type="hidden" id="rapidoIdObraSeleccionada" />
                 </div>
             </div>
-            <div class="bg-gray-50 px-6 py-4 border-t flex justify-end gap-3">
-                <button onclick="cerrarModalAccion()" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-300 transition">Cancelar</button>
-                <button onclick="ejecutarAccionRapidaModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow hover:bg-yellow-400 transition">🚀 Registrar</button>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="cerrarModalAccion()" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-300 transition">Cancelar</button>
+                <button onclick="ejecutarAccionRapidaModal()" class="px-5 py-2 bg-[#ffcc00] text-[#004b87] font-extrabold text-xs rounded-xl shadow-xs hover:bg-yellow-400 transition">🚀 Registrar</button>
             </div>
         </div>
     </div>
@@ -763,11 +770,11 @@
 
             document.querySelectorAll('nav button').forEach(btn => {
                 btn.classList.remove('bg-yellow-400', 'font-bold', 'shadow-sm');
-                btn.classList.add('opacity-80');
+                btn.classList.add('opacity-85');
             });
             const botonActivo = document.getElementById(`btn-${nombreVista}`);
             botonActivo.classList.add('bg-yellow-400', 'font-bold', 'shadow-sm');
-            botonActivo.classList.remove('opacity-80');
+            botonActivo.classList.remove('opacity-85');
 
             toggleSidebar();
 
@@ -878,14 +885,14 @@
             const contenedor = document.getElementById('listaCategoriasModal');
             contenedor.innerHTML = '';
             if (categoriasGlobales.length === 0) {
-                contenedor.innerHTML = '<div class="p-3 text-xs text-gray-400 text-center">No hay categorías.</div>';
+                contenedor.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">No hay categorías.</div>';
                 return;
             }
             categoriasGlobales.forEach((cat, index) => {
                 contenedor.innerHTML += `
-                    <div class="flex justify-between items-center p-2 text-xs text-gray-700 font-medium">
+                    <div class="flex justify-between items-center p-2 text-xs text-slate-700 font-medium">
                         <span>🏷️ ${cat}</span>
-                        <button type="button" onclick="eliminarCategoria(${index})" class="bg-red-50 text-red-600 hover:bg-red-100 px-2 py-1 rounded font-bold transition">🗑️ Eliminar</button>
+                        <button type="button" onclick="eliminarCategoria(${index})" class="bg-red-50 text-red-600 hover:bg-red-100 px-2.5 py-1 rounded-lg font-bold transition">🗑️ Eliminar</button>
                     </div>
                 `;
             });
@@ -956,13 +963,13 @@
                     } else {
                         btnDescartar.classList.add('hidden');
                         btnDescartar.classList.remove('flex');
-                        contenedor.innerHTML = '<div class="bg-green-50 border-l-4 border-green-600 p-4 rounded text-green-900 text-sm font-semibold">✅ ¡Excelente! Todos los operarios están al día con sus partes.</div>';
+                        contenedor.innerHTML = '<div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-xl text-emerald-900 text-sm font-semibold">✅ ¡Excelente! Todos los operarios están al día con sus partes.</div>';
                         return;
                     }
 
                     data.alertas.forEach(op => {
                         const div = document.createElement('div');
-                        div.className = 'bg-white border-l-4 border-red-600 p-4 rounded-xl shadow-sm space-y-3 text-sm';
+                        div.className = 'bg-white border border-slate-200 border-l-4 border-l-red-600 p-4 rounded-xl space-y-3 text-sm';
                         
                         let htmlFechas = '';
                         (op.fechas_pendientes || []).forEach(fecha => {
@@ -970,12 +977,12 @@
                             const fechaFormateada = `${dia}/${mes}/${anio}`;
 
                             htmlFechas += `
-                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-3 bg-red-50/50 rounded-lg border border-red-100">
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 px-3.5 py-2.5 bg-red-50/50 rounded-xl border border-red-100">
                                     <div class="font-bold text-red-900 text-xs flex items-center gap-1.5">
-                                        <span>📅 Fecha pendiente:</span> <span class="underline">${fechaFormateada}</span>
+                                        <span>📅 Fecha pendiente:</span> <span>${fechaFormateada}</span>
                                     </div>
                                     <div class="w-full sm:w-auto">
-                                        <select onchange="manejarAccionAlerta(${op.id_usuario}, '${fecha}', '${op.nombre.replace(/'/g, "\\'")}', this)" class="w-full sm:w-auto border border-gray-300 p-2 rounded-lg text-xs bg-white text-[#004b87] font-bold outline-none cursor-pointer shadow-sm">
+                                        <select onchange="manejarAccionAlerta(${op.id_usuario}, '${fecha}', '${op.nombre.replace(/'/g, "\\'")}', this)" class="w-full sm:w-auto border border-slate-300 px-3 py-1.5 rounded-xl text-xs bg-white text-[#004b87] font-bold outline-none cursor-pointer focus:border-[#004b87]">
                                             <option value="" disabled selected>⚡ Asignar estado / parte...</option>
                                             <option value="hacer_parte">1. 📝 Hacer parte</option>
                                             <option value="descartar">❌ Descartar (Omitir / 0h)</option>
@@ -990,9 +997,9 @@
                         });
 
                         div.innerHTML = `
-                            <div class="flex justify-between items-center border-b pb-2">
-                                <span class="font-extrabold text-[#004b87] text-base">👤 ${op.nombre}</span>
-                                <span class="text-xs font-bold bg-red-100 text-red-800 px-2.5 py-1 rounded-full">Cód: ${op.codigo_operario || 'N/A'}</span>
+                            <div class="flex justify-between items-center pb-2.5 border-b border-slate-100">
+                                <span class="font-extrabold text-[#004b87] text-sm sm:text-base">👤 ${op.nombre}</span>
+                                <span class="text-xs font-bold bg-red-100/80 text-red-800 px-2.5 py-1 rounded-full">Cód: ${op.codigo_operario || 'N/A'}</span>
                             </div>
                             <div class="space-y-2">
                                 ${htmlFechas}
@@ -1152,18 +1159,18 @@
             contenedor.innerHTML = '';
             const filtradas = listaObrasGlobalAdmin.filter(o => o.nombre.toLowerCase().includes(query.toLowerCase())).slice(0, 50);
             if (filtradas.length === 0) {
-                contenedor.innerHTML = '<div class="p-3 text-xs text-gray-400 text-center">No se encontraron obras.</div>';
+                contenedor.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">No se encontraron obras.</div>';
                 return;
             }
             filtradas.forEach(o => {
-                contenedor.innerHTML += `<div onclick="seleccionarObraRapido(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="p-2.5 text-xs text-gray-700 hover:bg-yellow-50 hover:text-[#004b87] cursor-pointer font-medium transition">🏢 ${o.nombre}</div>`;
+                contenedor.innerHTML += `<div onclick="seleccionarObraRapido(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="p-2.5 text-xs text-slate-700 hover:bg-amber-50 hover:text-[#004b87] cursor-pointer font-medium transition">🏢 ${o.nombre}</div>`;
             });
         }
 
         function seleccionarObraRapido(idObra, nombreObra) {
             document.getElementById('buscadorObraRapidoInput').value = nombreObra;
             document.getElementById('rapidoIdObraSeleccionada').value = idObra;
-            document.getElementById('listaObrasRapidoResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-green-700 bg-green-50">✅ Obra seleccionada: ${nombreObra}</div>`;
+            document.getElementById('listaObrasRapidoResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-emerald-700 bg-emerald-50">✅ Obra seleccionada: ${nombreObra}</div>`;
         }
 
         async function ejecutarAccionRapidaModal() {
@@ -1222,17 +1229,17 @@
             contenedor.innerHTML = '';
             const filtradas = listaObrasGlobalAdmin.filter(o => o.nombre.toLowerCase().includes(query.toLowerCase())).slice(0, 50);
             if (filtradas.length === 0) {
-                contenedor.innerHTML = '<div class="p-3 text-xs text-gray-400 text-center">No se encontraron obras.</div>'; return;
+                contenedor.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">No se encontraron obras.</div>'; return;
             }
             filtradas.forEach(o => {
-                contenedor.innerHTML += `<div onclick="seleccionarObraModal(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="p-2.5 text-xs text-gray-700 hover:bg-yellow-50 hover:text-[#004b87] cursor-pointer font-medium transition">🏢 ${o.nombre}</div>`;
+                contenedor.innerHTML += `<div onclick="seleccionarObraModal(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="p-2.5 text-xs text-slate-700 hover:bg-amber-50 hover:text-[#004b87] cursor-pointer font-medium transition">🏢 ${o.nombre}</div>`;
             });
         }
 
         function seleccionarObraModal(idObra, nombreObra) {
             document.getElementById('buscadorObraInput').value = nombreObra;
             document.getElementById('modalIdObraSeleccionada').value = idObra;
-            document.getElementById('listaObrasResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-green-700 bg-green-50">✅ Obra seleccionada: ${nombreObra}</div>`;
+            document.getElementById('listaObrasResultados').innerHTML = `<div class="p-2.5 text-xs font-bold text-emerald-700 bg-emerald-50">✅ Obra seleccionada: ${nombreObra}</div>`;
         }
 
         async function guardarEdicionParteModal() {
@@ -1322,7 +1329,7 @@
                 if (data.success) {
                     if (data.partes.length === 0) {
                         if (paginaActualOffset === 0) {
-                            contenedor.innerHTML = `<div class="p-4 text-center text-gray-500 text-sm">No se encontraron partes con los filtros seleccionados.</div>`;
+                            contenedor.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl text-sm">No se encontraron partes con los filtros seleccionados.</div>`;
                             document.getElementById('infoPeriodo').textContent = `Período: Sin registros`;
                         } else {
                             alert('No hay más registros disponibles.');
@@ -1349,16 +1356,16 @@
                         let fechaLimpia = p.fecha ? p.fecha.split('T')[0] : new Date().toISOString().split('T')[0];
 
                         let etiquetaTipo = "";
-                        if(p.tipo === 'vacaciones') etiquetaTipo = " <span class='bg-pink-100 text-pink-700 px-2 py-0.5 rounded text-[10px] font-bold'>VACACIONES</span>";
-                        else if(p.tipo === 'baja') etiquetaTipo = " <span class='bg-green-100 text-green-700 px-2 py-0.5 rounded text-[10px] font-bold'>BAJA MÉDICA</span>";
-                        else if(p.tipo === 'permiso') etiquetaTipo = " <span class='bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold'>PERMISO</span>";
-                        else if(p.tipo === 'paternidad') etiquetaTipo = " <span class='bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold'>PATERNIDAD (P)</span>";
+                        if(p.tipo === 'vacaciones') etiquetaTipo = " <span class='bg-pink-100 text-pink-700 px-2 py-0.5 rounded-md text-[10px] font-bold'>VACACIONES</span>";
+                        else if(p.tipo === 'baja') etiquetaTipo = " <span class='bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md text-[10px] font-bold'>BAJA MÉDICA</span>";
+                        else if(p.tipo === 'permiso') etiquetaTipo = " <span class='bg-sky-100 text-sky-700 px-2 py-0.5 rounded-md text-[10px] font-bold'>PERMISO</span>";
+                        else if(p.tipo === 'paternidad') etiquetaTipo = " <span class='bg-purple-100 text-purple-700 px-2 py-0.5 rounded-md text-[10px] font-bold'>PATERNIDAD (P)</span>";
 
                         const valorHorasTexto = p.tipo === 'paternidad' ? 'P' : `${p.horas}h`;
 
                         const bloque = document.createElement('div');
                         bloque.id = `parte-folio-${p.id_parte}`;
-                        bloque.className = 'parte-folio-item border-b border-gray-200 pb-6 space-y-3';
+                        bloque.className = 'parte-folio-item bg-slate-50/50 hover:bg-slate-50/90 border border-slate-200/90 rounded-xl p-4 sm:p-5 space-y-3 transition';
                         bloque.innerHTML = `
                             <!-- Cabecera oficial visible solo al imprimir (1 por folio) -->
                             <div class="cabecera-folio-print">
@@ -1379,30 +1386,34 @@
 
                             <!-- Cuerpo del parte (pantalla e impresión) -->
                             <div class="space-y-3">
-                                <div class="text-sm font-bold text-gray-900 flex justify-between items-center relative gap-2">
-                                    <span>${p.operario_nombre}</span>
-                                    <div class="flex items-center gap-2 flex-wrap justify-end">
+                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 pb-2 border-b border-slate-200/70">
+                                    <div>
+                                        <span class="text-sm font-extrabold text-slate-900">${p.operario_nombre}</span>
+                                        <span class="text-xs text-slate-500 font-medium ml-1.5">· ${categoriaOperario}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 flex-wrap">
                                         ${etiquetaTipo}
-                                        <button onclick="imprimirParteIndividual(${p.id_parte})" class="no-print bg-blue-50 hover:bg-blue-100 text-[#004b87] px-3 py-1 rounded text-xs font-bold transition border border-blue-200 shadow-sm" title="Imprimir solo este parte en un folio">🖨️ Imprimir</button>
-                                        <button onclick="abrirModalEditarParte(${p.id_parte}, ${p.horas}, '${(p.tareas||'').replace(/'/g, "\\'")}', ${p.id_obra}, '${(p.obra_nombre||'').replace(/'/g, "\\'")}', '${fechaLimpia}')" class="no-print bg-yellow-50 hover:bg-yellow-100 text-[#004b87] px-3 py-1 rounded text-xs font-bold transition border border-yellow-200 shadow-sm">✏️ Editar</button>
+                                        <button onclick="imprimirParteIndividual(${p.id_parte})" class="no-print bg-white hover:bg-blue-50 text-[#004b87] px-2.5 py-1 rounded-lg text-xs font-bold transition border border-slate-200" title="Imprimir solo este parte en un folio">🖨️ Imprimir</button>
+                                        <button onclick="abrirModalEditarParte(${p.id_parte}, ${p.horas}, '${(p.tareas||'').replace(/'/g, "\\'")}', ${p.id_obra}, '${(p.obra_nombre||'').replace(/'/g, "\\'")}', '${fechaLimpia}')" class="no-print bg-amber-50 hover:bg-amber-100 text-[#004b87] px-2.5 py-1 rounded-lg text-xs font-bold transition border border-amber-200/80">✏️ Editar</button>
                                     </div>
                                 </div>
-                                <div class="text-xs font-semibold text-[#004b87] bg-yellow-50 p-2 rounded border border-yellow-200">
-                                    [${p.codigo_operario || '000'}] ${p.obra_nombre}
+
+                                <div class="text-xs font-bold text-[#004b87] bg-amber-50/90 px-3 py-2 rounded-lg border border-amber-200/80 flex justify-between items-center gap-2">
+                                    <span>🏗️ [${p.codigo_operario || '000'}] ${p.obra_nombre}</span>
+                                    <span class="text-slate-600 font-semibold shrink-0">${fechaParte}</span>
                                 </div>
-                                <div class="text-xs text-gray-700 font-medium">
-                                    <span>${p.operario_nombre} | ${categoriaOperario}</span>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs space-y-2">
-                                    <div class="flex justify-between font-bold text-gray-800 border-b border-gray-200 pb-1.5">
-                                        <span>Fecha: ${fechaParte}</span>
-                                        <span class="text-[#004b87] text-sm">${valorHorasTexto}</span>
+
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 text-xs space-y-2">
+                                    <div class="flex justify-between items-center font-bold text-slate-700 border-b border-slate-100 pb-1.5">
+                                        <span>Tareas realizadas</span>
+                                        <span class="text-[#004b87] bg-blue-50 px-2.5 py-0.5 rounded-md text-xs">${valorHorasTexto}</span>
                                     </div>
-                                    <div class="text-gray-700 whitespace-pre-line leading-relaxed">${p.tareas || 'Sin descripción de tareas.'}</div>
+                                    <div class="text-slate-700 whitespace-pre-line leading-relaxed">${p.tareas || 'Sin descripción de tareas.'}</div>
                                 </div>
-                                <div class="text-[11px] text-gray-400 italic flex justify-between">
+
+                                <div class="text-[11px] text-slate-400 flex justify-between items-center pt-0.5">
                                     <span>Registrado el ${fechaReg}</span>
-                                    <span class="font-bold text-gray-700">Total: ${valorHorasTexto}</span>
+                                    <span class="font-bold text-slate-700">Total: ${valorHorasTexto}</span>
                                 </div>
                             </div>
 
@@ -1431,7 +1442,7 @@
                     if (data.partes.length > 1) {
                         const totalDiv = document.createElement('div');
                         totalDiv.id = 'total-pagina-screen';
-                        totalDiv.className = 'text-right font-extrabold text-sm text-[#004b87] pt-2';
+                        totalDiv.className = 'bg-blue-50/70 border border-blue-100 text-right font-extrabold text-sm text-[#004b87] px-4 py-2.5 rounded-xl';
                         totalDiv.textContent = `Total Acumulado en Página: ${totalHorasGlobal}h`;
                         contenedor.appendChild(totalDiv);
                     }
@@ -1468,20 +1479,20 @@
                 contenedor.innerHTML = '';
                 if(data.success) {
                     data.obras.forEach(o => {
-                        const estadoClase = o.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                        const estadoClase = o.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800';
                         const textoEstado = o.activo ? 'Activa' : 'Deshabilitada';
                         const botonTexto = o.activo ? 'Deshabilitar' : 'Habilitar';
-                        const botonClase = o.activo ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100';
+                        const botonClase = o.activo ? 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200/70' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70';
 
                         contenedor.innerHTML += `
-                            <div class="p-3 bg-white border rounded shadow-sm text-sm flex justify-between items-center">
-                                <div class="flex items-center gap-3">
+                            <div class="px-4 py-3 bg-white border border-slate-200/90 hover:bg-slate-50/70 rounded-xl text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 transition">
+                                <div class="flex items-center gap-3 flex-wrap">
                                     <span class="font-bold text-[#004b87]">🏗️ ${o.nombre}</span>
-                                    <span class="text-xs px-2 py-0.5 rounded font-bold ${estadoClase}">${textoEstado}</span>
+                                    <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${estadoClase}">${textoEstado}</span>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="editarObra(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="text-xs font-bold px-3 py-1 bg-blue-50 text-[#004b87] hover:bg-blue-100 rounded transition">✏️ Editar</button>
-                                    <button onclick="toggleEstadoObra(${o.id_obra}, ${!o.activo})" class="text-xs font-bold px-3 py-1 rounded transition ${botonClase}">
+                                <div class="flex items-center gap-2 self-end sm:self-auto">
+                                    <button onclick="editarObra(${o.id_obra}, '${o.nombre.replace(/'/g, "\\'")}')" class="text-xs font-bold px-3 py-1.5 bg-blue-50 text-[#004b87] hover:bg-blue-100 rounded-lg border border-blue-200/70 transition">✏️ Editar</button>
+                                    <button onclick="toggleEstadoObra(${o.id_obra}, ${!o.activo})" class="text-xs font-bold px-3 py-1.5 rounded-lg transition ${botonClase}">
                                         ${botonTexto}
                                     </button>
                                 </div>
@@ -1569,28 +1580,28 @@
             const contenedor = document.getElementById('listaUsuariosAdmin'); contenedor.innerHTML = '';
             
             if (usuarios.length === 0) {
-                contenedor.innerHTML = '<div class="p-4 bg-gray-50 rounded text-sm text-gray-500 text-center">No se encontraron trabajadores con los filtros indicados.</div>'; return;
+                contenedor.innerHTML = '<div class="p-4 bg-slate-50 rounded-xl text-sm text-slate-400 text-center">No se encontraron trabajadores con los filtros indicados.</div>'; return;
             }
 
             usuarios.forEach(u => {
-                const estadoClase = u.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const estadoClase = u.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800';
                 const textoEstado = u.activo ? 'Activo' : 'Deshabilitado';
                 const botonEstadoTexto = u.activo ? 'Deshabilitar' : 'Habilitar';
-                const botonEstadoClase = u.activo ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100';
+                const botonEstadoClase = u.activo ? 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200/70' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70';
 
                 contenedor.innerHTML += `
-                    <div class="p-3 bg-white border rounded shadow-sm text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                        <div class="flex items-center gap-3">
+                    <div class="px-4 py-3 bg-white border border-slate-200/90 hover:bg-slate-50/70 rounded-xl text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition">
+                        <div class="flex items-center gap-3 flex-wrap">
                             <div>
-                                <span class="font-bold text-gray-800">${u.nombre}</span> <span class="text-xs text-gray-500">(Cód: ${u.codigo_operario || 'N/A'})</span>
-                                <div class="text-xs text-gray-500">${u.email} | <span class="uppercase font-semibold text-[#004b87]">${u.rol}</span> - <span class="text-gray-600">${u.categoria || 'General'}</span></div>
+                                <span class="font-bold text-slate-900">${u.nombre}</span> <span class="text-xs text-slate-500 font-semibold">(Cód: ${u.codigo_operario || 'N/A'})</span>
+                                <div class="text-xs text-slate-500 mt-0.5">${u.email} · <span class="uppercase font-bold text-[#004b87]">${u.rol}</span> · <span class="text-slate-600">${u.categoria || 'General'}</span></div>
                             </div>
-                            <span class="text-xs px-2 py-0.5 rounded font-bold ${estadoClase}">${textoEstado}</span>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${estadoClase}">${textoEstado}</span>
                         </div>
-                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                            <button onclick="editarUsuario(${u.id_usuario}, '${u.nombre}', '${u.email}', '${u.rol}', '${u.categoria || ''}', '${u.codigo_operario || ''}')" class="text-xs font-bold px-3 py-1 bg-blue-50 text-[#004b87] hover:bg-blue-100 rounded transition">✏ Editar</button>
-                            <button onclick="restablecerPassword(${u.id_usuario}, '${u.nombre.replace(/'/g, "\\'")}')" class="text-xs font-bold px-3 py-1 bg-yellow-50 text-amber-700 hover:bg-yellow-100 rounded transition">🔑 Contraseña</button>
-                            <button onclick="toggleEstadoUsuario(${u.id_usuario}, ${!u.activo})" class="text-xs font-bold px-3 py-1 rounded transition ${botonEstadoClase}">${botonEstadoTexto}</button>
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                            <button onclick="editarUsuario(${u.id_usuario}, '${u.nombre}', '${u.email}', '${u.rol}', '${u.categoria || ''}', '${u.codigo_operario || ''}')" class="text-xs font-bold px-3 py-1.5 bg-blue-50 text-[#004b87] hover:bg-blue-100 rounded-lg border border-blue-200/70 transition">✏ Editar</button>
+                            <button onclick="restablecerPassword(${u.id_usuario}, '${u.nombre.replace(/'/g, "\\'")}')" class="text-xs font-bold px-3 py-1.5 bg-amber-50 text-amber-800 hover:bg-amber-100 rounded-lg border border-amber-200/80 transition">🔑 Contraseña</button>
+                            <button onclick="toggleEstadoUsuario(${u.id_usuario}, ${!u.activo})" class="text-xs font-bold px-3 py-1.5 rounded-lg transition ${botonEstadoClase}">${botonEstadoTexto}</button>
                         </div>
                     </div>`;
             });
@@ -1729,16 +1740,16 @@
                         
                         if (u.rol === 'operario' || u.rol === 'encargado') {
                             contenedorTrabajadores.innerHTML += `
-                                <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition border-b border-gray-100 last:border-0">
-                                    <input type="checkbox" name="trabajadoresAsignar" value="${u.id_usuario}" class="rounded border-gray-300 text-[#004b87] focus:ring-[#004b87]" />
-                                    <span class="text-xs text-gray-700 font-medium">${u.nombre} <span class="text-gray-400">(${u.codigo_operario || 'Sin Cód'}) - ${u.rol.toUpperCase()}</span></span>
+                                <label class="flex items-center gap-2 cursor-pointer hover:bg-white p-1.5 rounded-lg transition border-b border-slate-100 last:border-0">
+                                    <input type="checkbox" name="trabajadoresAsignar" value="${u.id_usuario}" class="rounded border-slate-300 text-[#004b87] focus:ring-[#004b87]" />
+                                    <span class="text-xs text-slate-700 font-medium">${u.nombre} <span class="text-slate-400">(${u.codigo_operario || 'Sin Cód'}) - ${u.rol.toUpperCase()}</span></span>
                                 </label>
                             `;
                         }
                     });
 
                     if (contenedorTrabajadores.innerHTML === '') {
-                        contenedorTrabajadores.innerHTML = '<span class="text-gray-400 text-xs">No hay trabajadores disponibles.</span>';
+                        contenedorTrabajadores.innerHTML = '<span class="text-slate-400 text-xs">No hay trabajadores disponibles.</span>';
                     }
                 }
 
@@ -1761,16 +1772,16 @@
                 const divP = document.getElementById('tablaAsignacionesPlantilla');
                 divP.innerHTML = '';
                 if (dataP.success && dataP.asignaciones.length > 0) {
-                    dataP.asignaciones.forEach(a => { divP.innerHTML += `<div class="flex justify-between items-center p-2 bg-gray-50 rounded border"><div><b>${a.encargado_nombre}</b> ➔ ${a.operario_nombre}</div><button onclick="eliminarAsignacionPlantilla(${a.id_asignacion})" class="text-red-600 font-bold hover:underline">Eliminar</button></div>`; });
-                } else { divP.innerHTML = '<span class="text-gray-400">No hay trabajadores asignados a encargados.</span>'; }
+                    dataP.asignaciones.forEach(a => { divP.innerHTML += `<div class="flex justify-between items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-200/80"><div><b>${a.encargado_nombre}</b> ➔ ${a.operario_nombre}</div><button onclick="eliminarAsignacionPlantilla(${a.id_asignacion})" class="text-red-600 font-bold hover:underline">Eliminar</button></div>`; });
+                } else { divP.innerHTML = '<span class="text-slate-400">No hay trabajadores asignados a encargados.</span>'; }
 
                 const resO = await fetch('/api/admin/asignaciones-obras');
                 const dataO = await resO.json();
                 const divO = document.getElementById('tablaAsignacionesObras');
                 divO.innerHTML = '';
                 if (dataO.success && dataO.asignaciones.length > 0) {
-                    dataO.asignaciones.forEach(a => { divO.innerHTML += `<div class="flex justify-between items-center p-2 bg-gray-50 rounded border"><div><b>${a.jefe_nombre}</b> ➔ ${a.obra_nombre}</div><button onclick="eliminarAsignacionObra(${a.id_asignacion})" class="text-red-600 font-bold hover:underline">Eliminar</button></div>`; });
-                } else { divO.innerHTML = '<span class="text-gray-400">No hay obras asignadas a jefes.</span>'; }
+                    dataO.asignaciones.forEach(a => { divO.innerHTML += `<div class="flex justify-between items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-200/80"><div><b>${a.jefe_nombre}</b> ➔ ${a.obra_nombre}</div><button onclick="eliminarAsignacionObra(${a.id_asignacion})" class="text-red-600 font-bold hover:underline">Eliminar</button></div>`; });
+                } else { divO.innerHTML = '<span class="text-slate-400">No hay obras asignadas a jefes.</span>'; }
             } catch (err) { console.error("Error al cargar listas guardadas:", err); }
         }
 
@@ -1890,7 +1901,7 @@
 
             contenedorPanel.classList.remove('hidden');
             subtitulo.textContent = `Periodo: ${rango.inicio} al ${rango.fin}`;
-            contenedorTablas.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Cargando matriz quincenal...</div>';
+            contenedorTablas.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">Cargando matriz quincenal...</div>';
 
             try {
                 const params = new URLSearchParams({ inicio: rango.inicio, fin: rango.fin });
@@ -1900,12 +1911,12 @@
                 const data = await res.json();
 
                 if (!data.success) {
-                    contenedorTablas.innerHTML = `<div class="p-4 bg-red-50 text-red-700 rounded-lg text-xs font-bold">❌ ${data.error || 'Error al cargar los datos.'}</div>`;
+                    contenedorTablas.innerHTML = `<div class="p-4 bg-red-50 text-red-700 rounded-xl text-xs font-bold">❌ ${data.error || 'Error al cargar los datos.'}</div>`;
                     return;
                 }
 
                 if (!data.partes || data.partes.length === 0) {
-                    contenedorTablas.innerHTML = '<div class="p-6 text-center text-sm text-gray-500 bg-gray-50 rounded-lg">No hay partes registrados en el periodo y filtros seleccionados.</div>';
+                    contenedorTablas.innerHTML = '<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl">No hay partes registrados en el periodo y filtros seleccionados.</div>';
                     return;
                 }
 
@@ -1950,22 +1961,22 @@
                     let totalHorasObra = 0;
 
                     htmlFinal += `
-                        <div class="border border-gray-300 rounded-xl overflow-hidden shadow-xs">
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
                             <div class="overflow-x-auto">
                                 <table class="min-w-full border-collapse text-xs">
                                     <thead>
-                                        <tr class="bg-[#f2f2f2] text-gray-800 font-bold">
-                                            <th class="border border-gray-300 px-2 py-2 text-center whitespace-nowrap">Código</th>
-                                            <th class="border border-gray-300 px-3 py-2 text-left whitespace-nowrap">Operario</th>
-                                            <th class="border border-gray-300 px-2 py-2 text-left whitespace-nowrap">Categoría</th>
-                                            <th class="border border-gray-300 px-3 py-2 text-left whitespace-nowrap">Obra</th>
-                                            ${diasArray.map(d => `<th class="border border-gray-300 px-2 py-1.5 text-center min-w-[32px]">${letrasDiasMap[d.getDay()]}</th>`).join('')}
-                                            <th class="border border-gray-300 px-3 py-2 text-center whitespace-nowrap">Total Horas</th>
+                                        <tr class="bg-slate-100 text-slate-800 font-bold">
+                                            <th class="border border-slate-200 px-2 py-2 text-center whitespace-nowrap">Código</th>
+                                            <th class="border border-slate-200 px-3 py-2 text-left whitespace-nowrap">Operario</th>
+                                            <th class="border border-slate-200 px-2 py-2 text-left whitespace-nowrap">Categoría</th>
+                                            <th class="border border-slate-200 px-3 py-2 text-left whitespace-nowrap">Obra</th>
+                                            ${diasArray.map(d => `<th class="border border-slate-200 px-2 py-1.5 text-center min-w-[32px]">${letrasDiasMap[d.getDay()]}</th>`).join('')}
+                                            <th class="border border-slate-200 px-3 py-2 text-center whitespace-nowrap">Total Horas</th>
                                         </tr>
-                                        <tr class="bg-[#d9edf7] text-[#004b87] font-extrabold">
-                                            <th colspan="4" class="border border-gray-300 px-3 py-2 text-left text-xs">🏗️ ${obra.nombre}</th>
-                                            ${diasArray.map(d => `<th class="border border-gray-300 px-2 py-1.5 text-center">${d.getDate()}</th>`).join('')}
-                                            <th class="border border-gray-300 px-2 py-1.5"></th>
+                                        <tr class="bg-sky-100/80 text-[#004b87] font-extrabold">
+                                            <th colspan="4" class="border border-slate-200 px-3 py-2 text-left text-xs">🏗️ ${obra.nombre}</th>
+                                            ${diasArray.map(d => `<th class="border border-slate-200 px-2 py-1.5 text-center">${d.getDate()}</th>`).join('')}
+                                            <th class="border border-slate-200 px-2 py-1.5"></th>
                                         </tr>
                                     </thead>
                                     <tbody class="bg-white">
@@ -1981,7 +1992,7 @@
                             const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
 
                             let contenido = '';
-                            let estiloCelda = esFinDeSemana ? 'bg-red-600 text-white font-bold' : 'text-gray-800';
+                            let estiloCelda = esFinDeSemana ? 'bg-red-600 text-white font-bold' : 'text-slate-800';
 
                             if (celdaData) {
                                 if (celdaData.tipo === 'vacaciones') {
@@ -2003,19 +2014,19 @@
                                 }
                             }
 
-                            celdasDiasHtml += `<td class="border border-gray-300 px-1.5 py-2 text-center ${estiloCelda}">${contenido}</td>`;
+                            celdasDiasHtml += `<td class="border border-slate-200 px-1.5 py-2 text-center ${estiloCelda}">${contenido}</td>`;
                         });
 
                         totalHorasObra += sumaOp;
 
                         htmlFinal += `
-                            <tr class="hover:bg-gray-50">
-                                <td class="border border-gray-300 px-2 py-2 text-center font-semibold text-gray-600 whitespace-nowrap">${op.codigo}</td>
-                                <td class="border border-gray-300 px-3 py-2 font-bold text-gray-900 whitespace-nowrap">${op.nombre}</td>
-                                <td class="border border-gray-300 px-2 py-2 text-gray-600 whitespace-nowrap">${op.categoria}</td>
-                                <td class="border border-gray-300 px-3 py-2 text-gray-600 whitespace-nowrap">${op.obraNombre}</td>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="border border-slate-200 px-2 py-2 text-center font-semibold text-slate-600 whitespace-nowrap">${op.codigo}</td>
+                                <td class="border border-slate-200 px-3 py-2 font-bold text-slate-900 whitespace-nowrap">${op.nombre}</td>
+                                <td class="border border-slate-200 px-2 py-2 text-slate-600 whitespace-nowrap">${op.categoria}</td>
+                                <td class="border border-slate-200 px-3 py-2 text-slate-600 whitespace-nowrap">${op.obraNombre}</td>
                                 ${celdasDiasHtml}
-                                <td class="border border-gray-300 px-3 py-2 text-right font-extrabold text-[#004b87] whitespace-nowrap">${(Math.round(sumaOp * 10) / 10).toFixed(1)}</td>
+                                <td class="border border-slate-200 px-3 py-2 text-right font-extrabold text-[#004b87] whitespace-nowrap">${(Math.round(sumaOp * 10) / 10).toFixed(1)}</td>
                             </tr>
                         `;
                     });
@@ -2023,10 +2034,10 @@
                     htmlFinal += `
                                     </tbody>
                                     <tfoot>
-                                        <tr class="bg-[#d9edf7] text-[#004b87] font-extrabold">
-                                            <td colspan="4" class="border border-gray-300 px-3 py-2 text-left">Total ${obra.nombre}</td>
-                                            ${diasArray.map(() => `<td class="border border-gray-300"></td>`).join('')}
-                                            <td class="border border-gray-300 px-3 py-2 text-right">${(Math.round(totalHorasObra * 10) / 10).toFixed(1)}</td>
+                                        <tr class="bg-sky-100/80 text-[#004b87] font-extrabold">
+                                            <td colspan="4" class="border border-slate-200 px-3 py-2 text-left">Total ${obra.nombre}</td>
+                                            ${diasArray.map(() => `<td class="border border-slate-200"></td>`).join('')}
+                                            <td class="border border-slate-200 px-3 py-2 text-right">${(Math.round(totalHorasObra * 10) / 10).toFixed(1)}</td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -2038,7 +2049,7 @@
                 contenedorTablas.innerHTML = htmlFinal;
             } catch (error) {
                 console.error('Error al visualizar quincena en pantalla:', error);
-                contenedorTablas.innerHTML = '<div class="p-4 bg-red-50 text-red-700 rounded-lg text-xs font-bold">❌ Error de conexión al cargar la matriz quincenal.</div>';
+                contenedorTablas.innerHTML = '<div class="p-4 bg-red-50 text-red-700 rounded-xl text-xs font-bold">❌ Error de conexión al cargar la matriz quincenal.</div>';
             }
         }
 
@@ -2050,7 +2061,7 @@
             const contenedor = document.getElementById('contenedorTarjetasJefes');
             
             if (!idJefeEspecifico) {
-                contenedor.innerHTML = '<div class="text-xs text-gray-500 p-4">Actualizando datos de los jefes de obra...</div>';
+                contenedor.innerHTML = '<div class="text-xs text-slate-500 p-4">Actualizando datos de los jefes de obra...</div>';
             }
 
             const hoy = new Date();
@@ -2074,7 +2085,7 @@
                 });
 
                 if (jefes.length === 0) {
-                    contenedor.innerHTML = '<div class="text-xs text-gray-500 p-4">No hay Jefes de Obra activos registrados en el sistema.</div>';
+                    contenedor.innerHTML = '<div class="text-xs text-slate-500 p-4">No hay Jefes de Obra activos registrados en el sistema.</div>';
                     return;
                 }
 
@@ -2107,7 +2118,7 @@
                     const porcentajeProgreso = Math.min(Math.round((horasSupervisadas / horasObjetivoMes) * 100), 100);
                     
                     let colorBarra = 'bg-blue-600';
-                    if (porcentajeProgreso >= 80) colorBarra = 'bg-green-600';
+                    if (porcentajeProgreso >= 80) colorBarra = 'bg-emerald-600';
                     else if (porcentajeProgreso < 30) colorBarra = 'bg-amber-500';
 
                     const horasLimpias = horasSupervisadas.toLocaleString('es-ES', { maximumFractionDigits: 1 });
@@ -2118,37 +2129,37 @@
                             <div class="flex justify-between items-start mb-2">
                                 <div>
                                     <h3 class="font-extrabold text-[#004b87] text-base">${jefe.nombre}</h3>
-                                    <span class="text-[10px] uppercase font-bold bg-yellow-100 text-[#004b87] px-2 py-0.5 rounded">JEFE DE OBRA</span>
+                                    <span class="text-[10px] uppercase font-bold bg-amber-100 text-[#004b87] px-2 py-0.5 rounded-md">JEFE DE OBRA</span>
                                 </div>
                                 <div class="text-right">
-                                    <span class="text-xl font-black text-gray-900">${horasLimpias}h</span>
-                                    <div class="text-[10px] text-gray-400">Mes en curso</div>
+                                    <span class="text-xl font-black text-slate-900">${horasLimpias}h</span>
+                                    <div class="text-[10px] text-slate-400">Mes en curso</div>
                                 </div>
                             </div>
 
-                            <div class="space-y-1 pt-2">
-                                <div class="flex justify-between text-xs font-semibold text-gray-600">
+                            <div class="space-y-1.5 pt-2">
+                                <div class="flex justify-between text-xs font-semibold text-slate-600">
                                     <span>Horas realizadas este mes (${horasLimpias}h / ${horasObjetivoMes}h)</span>
                                     <span class="text-[#004b87] font-bold">${porcentajeProgreso}%</span>
                                 </div>
-                                <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                                     <div class="${colorBarra} h-2.5 rounded-full transition-all duration-500" style="width: ${porcentajeProgreso}%"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-gray-100 space-y-3">
-                            <div class="grid grid-cols-2 gap-2 bg-yellow-50 p-2 rounded-lg border border-yellow-200">
+                        <div class="pt-4 border-t border-slate-100 space-y-3">
+                            <div class="grid grid-cols-2 gap-2.5 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200/80">
                                 <div>
-                                    <label class="block text-[8px] font-bold uppercase text-[#004b87]">Desde</label>
-                                    <input type="date" id="inicio_${jefe.id_usuario}" value="${rangoInicio}" class="w-full border border-gray-300 p-1 rounded bg-white text-[11px] outline-none" />
+                                    <label class="block text-[9px] font-bold uppercase text-[#004b87] mb-0.5">Desde</label>
+                                    <input type="date" id="inicio_${jefe.id_usuario}" value="${rangoInicio}" class="w-full border border-slate-300 px-2 py-1 rounded-lg bg-white text-xs outline-none" />
                                 </div>
                                 <div>
-                                    <label class="block text-[8px] font-bold uppercase text-[#004b87]">Hasta</label>
-                                    <input type="date" id="fin_${jefe.id_usuario}" value="${rangoFin}" class="w-full border border-gray-300 p-1 rounded bg-white text-[11px] outline-none" />
+                                    <label class="block text-[9px] font-bold uppercase text-[#004b87] mb-0.5">Hasta</label>
+                                    <input type="date" id="fin_${jefe.id_usuario}" value="${rangoFin}" class="w-full border border-slate-300 px-2 py-1 rounded-lg bg-white text-xs outline-none" />
                                 </div>
                             </div>
-                            <button onclick="descargarDedicacionJefeIndividual(${jefe.id_usuario})" class="w-full bg-[#004b87] hover:bg-blue-900 text-white font-bold text-xs py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                            <button onclick="descargarDedicacionJefeIndividual(${jefe.id_usuario})" class="w-full bg-[#004b87] hover:bg-blue-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-1.5">
                                 <span>📥</span> Descargar Excel de Dedicación
                             </button>
                         </div>
@@ -2159,7 +2170,7 @@
                     } else {
                         tarjeta = document.createElement('div');
                         tarjeta.id = `tarjeta_jefe_${jefe.id_usuario}`;
-                        tarjeta.className = 'bg-white p-5 rounded-2xl shadow-sm border border-gray-200 space-y-4 flex flex-col justify-between';
+                        tarjeta.className = 'bg-white p-5 rounded-2xl shadow-xs border border-slate-200 space-y-4 flex flex-col justify-between';
                         tarjeta.innerHTML = htmlContenido;
                         contenedor.appendChild(tarjeta);
                     }
